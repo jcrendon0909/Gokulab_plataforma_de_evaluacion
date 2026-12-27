@@ -257,7 +257,7 @@ const AdminPanel = () => {
       `;
     }
 
-    let infoExtra = '';
+    if (tipo === 'restart') {\n      titulo = 'Diagnóstico pedagógico ReStart';\n      const dominios = resultado.resultados?.dominios || [];\n      detallesHTML = dominios.map((d) => '<div class="detail-item"><span class="detail-label">' + d.nombre + '</span><span class="detail-value">' + d.aciertos + '/' + d.reactivos + '</span><div class="detail-bar"><div class="detail-fill" style="width:' + d.porcentaje + '%"></div></div><span class="detail-nivel">' + d.porcentaje + '% de aciertos en esta muestra</span></div>').join('');\n      dominanteHTML = '<div class="detail-descripcion">Resultado formativo inicial; no es calificación oficial ni determina elegibilidad o acreditación.</div>';\n    }\n\n    let infoExtra = '';
     if (resultado.ocupacion) {
       const ocupLabel = mapaOcupacionLabels[resultado.ocupacion] || resultado.ocupacion;
       infoExtra = `<span class="info-extra">${ocupLabel}${resultado.giroEspecifico ? ` · ${resultado.giroEspecifico}` : ''}${resultado.edad ? ` · ${resultado.edad} años` : ''}</span>`;
@@ -474,6 +474,7 @@ const AdminPanel = () => {
                   <option value="inteligencias">🧠 Inteligencias</option>
                   <option value="emprendedor">🚀 Emprendedor</option>
                   <option value="liderazgo">👥 Liderazgo</option>
+                  <option value="restart">🎓 ReStart</option>
                 </select>
               </div>
               <div className="filter-group">
@@ -527,13 +528,13 @@ const AdminPanel = () => {
                         )}
                       </div>
                       <span className="result-badge">
-                        {result.tipoTest === 'inteligencias' ? '🧠' : result.tipoTest === 'emprendedor' ? '🚀' : '👥'}
+                        {result.tipoTest === 'inteligencias' ? '🧠' : result.tipoTest === 'emprendedor' ? '🚀' : result.tipoTest === 'restart' ? '🎓' : '👥'}
                       </span>
                     </div>
                     <div className="result-meta">
                       <span className="result-tipo">
                         {result.tipoTest === 'inteligencias' ? 'Inteligencias Múltiples' :
-                         result.tipoTest === 'emprendedor' ? 'Actitud Emprendedora' : 'Liderazgo Integral'}
+                         result.tipoTest === 'emprendedor' ? 'Actitud Emprendedora' : result.tipoTest === 'restart' ? 'Diagnóstico pedagógico ReStart' : 'Liderazgo Integral'}
                       </span>
                       <span className="result-fecha"><FaCalendar /> {formatDate(result.fecha)}</span>
                       {result.analisis ? (
