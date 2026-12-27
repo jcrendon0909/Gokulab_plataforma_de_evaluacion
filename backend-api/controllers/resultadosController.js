@@ -2,7 +2,7 @@ const Resultado = require('../models/Resultado');
 
 exports.guardarResultado = async (req, res) => {
   try {
-    const { nombre, email, edad, ocupacion, giroEspecifico, tutorNombre, tutorEmail, tutorAutoriza, tipoTest, resultados, inteligenciaDominante } = req.body;
+    const { nombre, email, edad, ocupacion, giroEspecifico, funcionPrincipal, actividadesHabituales, interesExplorar, restartContext, metadata, tutorNombre, tutorEmail, tutorAutoriza, tipoTest, resultados, inteligenciaDominante } = req.body;
 
     if (!nombre || !resultados) {
       return res.status(400).json({ error: 'Faltan datos requeridos' });
@@ -28,6 +28,11 @@ exports.guardarResultado = async (req, res) => {
       tutorConsentimientoFecha: edadNumero < 18 ? new Date() : null,
       ocupacion: ocupacion || null,
       giroEspecifico: giroEspecifico || null,
+      funcionPrincipal: funcionPrincipal || null,
+      actividadesHabituales: actividadesHabituales || null,
+      interesExplorar: interesExplorar || null,
+      restartContext: tipoTest === 'restart' ? restartContext || null : null,
+      metadata: metadata || null,
       tipoTest: tipoTest || 'inteligencias',
       resultados,
       inteligenciaDominante: inteligenciaDominante || null
