@@ -44,9 +44,14 @@ const ResultadoSchema = new mongoose.Schema({
     default: null,
     trim: true
   },
+  funcionPrincipal: { type: String, default: null, trim: true },
+  actividadesHabituales: { type: String, default: null, trim: true },
+  interesExplorar: { type: String, default: null, trim: true },
+  restartContext: { type: mongoose.Schema.Types.Mixed, default: null },
+  metadata: { type: mongoose.Schema.Types.Mixed, default: null },
   tipoTest: {
     type: String,
-    enum: ['inteligencias', 'emprendedor', 'liderazgo'],
+    enum: ['inteligencias', 'emprendedor', 'liderazgo', 'restart'],
     default: 'inteligencias'
   },
   resultados: {
