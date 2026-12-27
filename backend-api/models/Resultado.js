@@ -13,7 +13,7 @@ const ResultadoSchema = new mongoose.Schema({
   },
   edad: {
     type: Number,
-    min: 5,
+    min: 9,
     max: 99
   },
   ocupacion: {
