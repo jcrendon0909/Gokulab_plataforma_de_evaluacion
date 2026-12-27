@@ -45,7 +45,7 @@ const banco = {
 };
 
 const domains = (level) => [...new Set(banco[level].map(q => q[0]))];
-const emptyProfile = { nombre:'', email:'', edad:'', nivel:'secundaria', ultimoGrado:'', documentos:'', tiempoFuera:'', objetivo:'', disponibilidad:'', accesoDigital:'', autonomiaDigital:'', apoyos:'', tutorNombre:'', tutorEmail:'', tutorAutoriza:false };
+const emptyProfile = { nombre:'', email:'', edad:'', nivel:'secundaria', ultimoGrado:'', documentos:'', tiempoFuera:'', objetivo:'', disponibilidad:'', accesoDigital:'', autonomiaDigital:'', apoyos:'', secundariaConcluida:'', tutorNombre:'', tutorEmail:'', tutorAutoriza:false };
 
 export default function RestartDiagnostic({ setUserData }) {
   const [profile,setProfile] = useState(emptyProfile);
@@ -62,7 +62,7 @@ export default function RestartDiagnostic({ setUserData }) {
     const age=Number(profile.edad);
     if(!profile.nombre.trim() || !profile.email.trim() || !Number.isInteger(age) || age<9 || age>99) return toast.error('Completa nombre, correo y edad válida.');
     if(level==='secundaria' && age<15) return toast.error('ReStart Secundaria está disponible desde los 15 años. Para menores, consulta regularización escolar.');
-    if(level==='preparatoria' && !/secundaria|bachillerato|prepa/i.test(profile.ultimoGrado)) return toast.error('Indica que concluiste secundaria o escribe el documento/equivalencia disponible para revisar tu caso.');
+    if(level==='preparatoria' && profile.secundariaConcluida !== 'si') return toast.error('Para iniciar una ruta oficial de preparatoria necesitas haber concluido secundaria. Podemos orientarte primero sobre cómo concluirla.');
     if(age<18 && (!profile.tutorNombre.trim() || !profile.tutorEmail.trim() || !profile.tutorAutoriza)) return toast.error('Se requiere la información y autorización de madre, padre o tutor.');
     setStep(1);
   };
@@ -111,6 +111,7 @@ export default function RestartDiagnostic({ setUserData }) {
       <label>Edad *<input type="number" min="9" max="99" name="edad" value={profile.edad} onChange={change}/></label>
       <label>Ruta que deseas explorar *<select name="nivel" value={profile.nivel} onChange={change}><option value="secundaria">Secundaria</option><option value="preparatoria">Preparatoria</option></select></label>
       <label>Último grado cursado o acreditado *<input name="ultimoGrado" value={profile.ultimoGrado} onChange={change} placeholder="Ej. 2.º de secundaria; secundaria concluida"/></label>
+      <label>¿Concluiste la secundaria? (requisito para preparatoria)<select name="secundariaConcluida" value={profile.secundariaConcluida} onChange={change}><option value="">Selecciona</option><option value="si">Sí</option><option value="no">No</option><option value="no_se">No estoy seguro(a)</option></select></label>
       <label>Documentos disponibles<select name="documentos" value={profile.documentos} onChange={change}><option value="">Selecciona</option><option>Certificado</option><option>Boletas o constancias</option><option>Equivalencia o revalidación</option><option>No cuento con documentos ahora</option><option>Otro / necesito orientación</option></select></label>
       <label>¿Cuánto tiempo llevas sin estudiar?<select name="tiempoFuera" value={profile.tiempoFuera} onChange={change}><option value="">Selecciona</option><option>Actualmente estudio</option><option>Menos de un año</option><option>Entre 1 y 3 años</option><option>Entre 3 y 5 años</option><option>Más de 5 años</option></select></label>
       <label>¿Cuál es tu objetivo?<select name="objetivo" value={profile.objetivo} onChange={change}><option value="">Selecciona</option><option>Retomar mis estudios</option><option>Concluir el nivel</option><option>Prepararme para evaluaciones</option><option>Reforzar conocimientos</option><option>Conocer opciones oficiales</option></select></label>
