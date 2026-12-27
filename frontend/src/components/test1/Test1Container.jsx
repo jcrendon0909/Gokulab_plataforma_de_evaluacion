@@ -199,6 +199,10 @@ const Test1Container = ({ setUserData, userData }) => {
                 {Number(userInfo.edad) >= 9 && Number(userInfo.edad) < 18 && (
                   <>
                     <div className="input-group">
+                      <strong>Autorización de persona adulta responsable</strong>
+                      <p>Este apartado debe ser completado por la madre, el padre o la persona tutora antes de iniciar la evaluación.</p>
+                    </div>
+                    <div className="input-group">
                       <label>Nombre de madre, padre o tutor *</label>
                       <input type="text" name="tutorNombre" value={userInfo.tutorNombre} onChange={handleUserInfoChange} placeholder="Nombre completo de la persona responsable" required />
                     </div>
