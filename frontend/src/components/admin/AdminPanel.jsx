@@ -265,6 +265,11 @@ const AdminPanel = () => {
       infoExtra = `<span class="info-extra">${resultado.edad} años</span>`;
     }
 
+    if (resultado.restartContext) {
+      const rutaLabel = String(resultado.restartContext.ruta || '').replace(/-/g, ' ');
+      infoExtra += '<span class="info-extra">Ruta ReStart: ' + rutaLabel + (resultado.restartContext.ultimoGrado ? ' · Último grado: ' + resultado.restartContext.ultimoGrado : '') + '</span>';
+    }
+
     const analisisHTML = resultado.analisis ? `
       <div class="analisis-section">
         <h3>Análisis personalizado</h3>
