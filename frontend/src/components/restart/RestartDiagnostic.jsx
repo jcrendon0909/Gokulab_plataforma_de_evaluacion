@@ -80,7 +80,7 @@ export default function RestartDiagnostic({ setUserData }) {
       tutorNombre:stage==='adolescentes'?profile.tutorNombre.trim():null,
       tutorEmail:stage==='adolescentes'?profile.tutorEmail.trim():null,
       tutorAutoriza:stage==='adolescentes'?profile.tutorAutoriza:false,
-      restartContext:{ruta,ultimoGrado:profile.ultimoGrado,documentos:profile.documentos,tiempoFuera:profile.tiempoFuera,objetivo:profile.objetivo,disponibilidad:profile.disponibilidad,accesoDigital:profile.accesoDigital,autonomiaDigital:profile.autonomiaDigital,apoyos:profile.apoyos},
+      restartContext:{ruta:route,secundariaConcluida:profile.secundariaConcluida,ultimoGrado:profile.ultimoGrado,documentos:profile.documentos,tiempoFuera:profile.tiempoFuera,objetivo:profile.objetivo,disponibilidad:profile.disponibilidad,accesoDigital:profile.accesoDigital,autonomiaDigital:profile.autonomiaDigital,apoyos:profile.apoyos},
       resultados:{dominios:domainsResult,totalAciertos:domainsResult.reduce((s,d)=>s+d.aciertos,0),totalReactivos:questions.length,aplicacion:'diagnostico-formativo-inicial'},
       metadata:{version:'restart-diagnostico-1.0',respuestas:questions.map((q,i)=>({dominio:q[0],reactivo:i+1,respuesta:answers[i],correcta:answers[i]===q[4]}))}
     };
