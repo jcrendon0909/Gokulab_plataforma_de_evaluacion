@@ -33,15 +33,34 @@ mongoose.connect(process.env.MONGODB_URI, {
 // ========================
 // 3. AUTENTICACIÓN BÁSICA (para rutas de admin)
 // ========================
+// Las credenciales administrativas viven exclusivamente en variables de entorno.
+// Si no están configuradas, las rutas administrativas fallan cerradas.
+const adminUsername = process.env.ADMIN_USERNAME || '';
+const adminPassword = process.env.ADMIN_PASSWORD || '';
+
+if (!adminUsername || !adminPassword) {
+  console.error('⚠️ ADMIN_USERNAME y ADMIN_PASSWORD deben configurarse en el entorno del servidor.');
+}
+
 const adminAuth = basicAuth({
-    users: { 'admin': 'gokulab2026' },
-    challenge: true,
-    unauthorizedResponse: 'Acceso no autorizado'
+  authorizer: (username, password) =>
+    Boolean(adminUsername && adminPassword) &&
+    basicAuth.safeCompare(username, adminUsername) &&
+    basicAuth.safeCompare(password, adminPassword),
+  authorizeAsync: false,
+  challenge: true,
+  unauthorizedResponse: 'Acceso no autorizado'
 });
 
-// Aplicar autenticación SOLO a las rutas de consulta y listado
+// Consultas con datos personales y operaciones administrativas requieren autenticación.
 app.use('/api/resultados/consultar', adminAuth);
 app.use('/api/resultados/listar', adminAuth);
+app.use('/api/resultados', (req, res, next) => {
+  if (req.method === 'PUT' || req.method === 'DELETE') {
+    return adminAuth(req, res, next);
+  }
+  return next();
+});
 
 // ========================
 // 4. RUTAS
@@ -58,7 +77,7 @@ app.get('/api/health', (req, res) => {
 // Rutas de la API
 app.use('/api/resultados', resultadosRoutes);
 app.use('/api/estadisticas', estadisticasRoutes);
-app.post('/api/analisis/:resultadoId', analisisController.generarAnalisis);
+app.post('/api/analisis/:resultadoId', adminAuth, analisisController.generarAnalisis);
 
 // ========================
 // 5. MANEJO DE ERRORES (SIEMPRE AL FINAL)
