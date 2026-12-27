@@ -15,14 +15,18 @@ const Test2Container = ({ setUserData, userData }) => {
     email: userData?.email || '',
     edad: '',
     ocupacion: '',
-    giroEspecifico: ''
+    giroEspecifico: '',
+    tutorNombre: '',
+    tutorEmail: '',
+    tutorAutoriza: false
   });
   const [respuestas, setRespuestas] = useState({});
   const [resultados, setResultados] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
 
   const handleUserInfoChange = (e) => {
-    setUserInfo({ ...userInfo, [e.target.name]: e.target.value });
+    const { name, value, type, checked } = e.target;
+    setUserInfo({ ...userInfo, [name]: type === 'checkbox' ? checked : value });
   };
 
   const handleRespuesta = (id, valor) => {
@@ -53,6 +57,10 @@ const Test2Container = ({ setUserData, userData }) => {
       toast.error('La edad debe estar entre 9 y 99 años');
       return;
     }
+    if (Number(userInfo.edad) < 18 && (!userInfo.tutorNombre.trim() || !userInfo.tutorEmail.trim() || !userInfo.tutorAutoriza)) {
+      toast.error('Una madre, padre o tutor debe completar y autorizar el registro');
+      return;
+    }
     const respondidas = Object.keys(respuestas).length;
     if (respondidas < 5) {
       toast.error('Responde al menos 5 atributos para obtener un perfil orientativo');
@@ -69,6 +77,9 @@ const Test2Container = ({ setUserData, userData }) => {
         edad: parseInt(userInfo.edad),
         ocupacion: userInfo.ocupacion,
         giroEspecifico: userInfo.giroEspecifico.trim() || null,
+        tutorNombre: Number(userInfo.edad) < 18 ? userInfo.tutorNombre.trim() : null,
+        tutorEmail: Number(userInfo.edad) < 18 ? userInfo.tutorEmail.trim() : null,
+        tutorAutoriza: Number(userInfo.edad) < 18 ? userInfo.tutorAutoriza : false,
         tipoTest: 'emprendedor',
         resultados: {
           total: resultadosCalculados.total,
@@ -156,9 +167,27 @@ const Test2Container = ({ setUserData, userData }) => {
                   <label>¿En qué giro? (opcional)</label>
                   <input type="text" name="giroEspecifico" value={userInfo.giroEspecifico} onChange={handleUserInfoChange} placeholder="Ej: Estética de belleza, Ventas, Educación..." maxLength={60} />
                 </div>
+                {Number(userInfo.edad) >= 9 && Number(userInfo.edad) < 18 && (
+                  <>
+                    <div className="input-group">
+                      <label>Nombre de madre, padre o tutor *</label>
+                      <input type="text" name="tutorNombre" value={userInfo.tutorNombre} onChange={handleUserInfoChange} placeholder="Nombre completo de la persona responsable" required />
+                    </div>
+                    <div className="input-group">
+                      <label>Correo de madre, padre o tutor *</label>
+                      <input type="email" name="tutorEmail" value={userInfo.tutorEmail} onChange={handleUserInfoChange} placeholder="correo del adulto responsable" required />
+                    </div>
+                    <div className="input-group">
+                      <label>
+                        <input type="checkbox" name="tutorAutoriza" checked={userInfo.tutorAutoriza} onChange={handleUserInfoChange} />
+                        Confirmo, como madre, padre o tutor, que autorizo la participación y el tratamiento de los datos proporcionados para esta evaluación.
+                      </label>
+                    </div>
+                  </>
+                )}
               </div>
             </div>
-            <button className="btn btn-secondary btn-block" onClick={() => setStep(1)} disabled={!userInfo.nombre || !userInfo.email || !userInfo.edad || Number(userInfo.edad) < 9 || Number(userInfo.edad) > 99 || !userInfo.ocupacion}>
+            <button className="btn btn-secondary btn-block" onClick={() => setStep(1)} disabled={!userInfo.nombre || !userInfo.email || !userInfo.edad || Number(userInfo.edad) < 9 || Number(userInfo.edad) > 99 || !userInfo.ocupacion || (Number(userInfo.edad) < 18 && (!userInfo.tutorNombre.trim() || !userInfo.tutorEmail.trim() || !userInfo.tutorAutoriza))}>
               Comenzar Test <FaArrowRight />
             </button>
           </motion.div>
