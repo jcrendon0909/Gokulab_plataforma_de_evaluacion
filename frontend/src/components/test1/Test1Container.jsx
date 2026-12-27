@@ -23,6 +23,9 @@ const Test1Container = ({ setUserData, userData }) => {
     edad: '',
     ocupacion: '',
     giroEspecifico: '',
+    funcionPrincipal: '',
+    actividadesHabituales: '',
+    interesExplorar: '',
     tutorNombre: '',
     tutorEmail: '',
     tutorAutoriza: false
@@ -108,6 +111,9 @@ const Test1Container = ({ setUserData, userData }) => {
         edad: parseInt(userInfo.edad),
         ocupacion: userInfo.ocupacion,
         giroEspecifico: userInfo.giroEspecifico.trim() || null,
+        funcionPrincipal: userInfo.funcionPrincipal.trim() || null,
+        actividadesHabituales: userInfo.actividadesHabituales.trim() || null,
+        interesExplorar: userInfo.interesExplorar.trim() || null,
         tutorNombre: Number(userInfo.edad) < 18 ? userInfo.tutorNombre.trim() : null,
         tutorEmail: Number(userInfo.edad) < 18 ? userInfo.tutorEmail.trim() : null,
         tutorAutoriza: Number(userInfo.edad) < 18 ? userInfo.tutorAutoriza : false,
@@ -195,6 +201,18 @@ const Test1Container = ({ setUserData, userData }) => {
                 <div className="input-group">
                   <label>¿En qué giro? (opcional)</label>
                   <input type="text" name="giroEspecifico" value={userInfo.giroEspecifico} onChange={handleUserInfoChange} placeholder="Ej: Estética de belleza, Ventas, Educación..." maxLength={60} />
+                </div>
+                <div className="input-group">
+                  <label>¿Cuál es tu función o área principal? (opcional)</label>
+                  <input type="text" name="funcionPrincipal" value={userInfo.funcionPrincipal} onChange={handleUserInfoChange} placeholder="Ej: Recursos Humanos, marketing, ventas, finanzas, operaciones..." maxLength={100} />
+                </div>
+                <div className="input-group">
+                  <label>¿Qué actividades realizas habitualmente? (opcional)</label>
+                  <textarea name="actividadesHabituales" value={userInfo.actividadesHabituales} onChange={handleUserInfoChange} placeholder="Describe brevemente tus tareas o actividades cotidianas." maxLength={500} rows={3} />
+                </div>
+                <div className="input-group">
+                  <label>¿Qué actividad te gustaría explorar o desarrollar? (opcional)</label>
+                  <input type="text" name="interesExplorar" value={userInfo.interesExplorar} onChange={handleUserInfoChange} placeholder="Ej: crear, enseñar, investigar, diseñar, coordinar..." maxLength={160} />
                 </div>
                 {Number(userInfo.edad) >= 9 && Number(userInfo.edad) < 18 && (
                   <>
