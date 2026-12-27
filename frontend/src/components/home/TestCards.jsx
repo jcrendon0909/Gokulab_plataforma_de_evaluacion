@@ -12,7 +12,7 @@ const TestCards = () => {
       id: 'inteligencias',
       title: 'Inteligencias Múltiples',
       icon: <FaBrain />,
-      description: 'Descubre tus habilidades predominantes según la teoría de Howard Gardner. Identifica tus fortalezas en 7 áreas diferentes.',
+      description: 'Explora tus preferencias e intereses en siete áreas inspiradas en la teoría de Howard Gardner. Obtén una lectura orientativa para reflexionar sobre tus fortalezas y áreas de desarrollo.',
       features: ['56 preguntas', '7 tipos de inteligencia', 'Resultados detallados'],
       color: 'primary',
       path: '/test/inteligencias', // ← NUEVO
@@ -22,7 +22,7 @@ const TestCards = () => {
       id: 'emprendedor',
       title: 'Actitud Emprendedora',
       icon: <FaRocket />,
-      description: 'Evalúa tu perfil emprendedor y descubre tu potencial para liderar proyectos y negocios con éxito.',
+      description: 'Explora 10 atributos relacionados con la iniciativa y la gestión de proyectos. Identifica fortalezas y oportunidades de desarrollo en tu práctica emprendedora.',
       features: ['10 atributos', 'Evaluación 1-5', 'Recomendaciones personalizadas'],
       color: 'secondary',
       path: '/test/emprendedor',
@@ -33,7 +33,7 @@ const TestCards = () => {
       id: 'liderazgo',
       title: 'Liderazgo Integral',
       icon: <FaUsers />,
-      description: 'Descubre tu perfil de liderazgo en 7 dimensiones clave: estratégica, transformacional, operativa, social, adaptativa, ética y desarrollo de personas.',
+      description: 'Reflexiona sobre tu estilo de liderazgo en siete dimensiones: estratégica, transformacional, operativa, social, adaptativa, ética y desarrollo de personas.',
       features: ['42 preguntas', '7 dimensiones', 'Perfil detallado'],
       color: 'primary',
       path: '/test/liderazgo',
@@ -51,7 +51,7 @@ const TestCards = () => {
           transition={{ duration: 0.6 }}
         >
           <h2 className="section-title">Elige tu <span className="text-gradient">Evaluación</span></h2>
-          <p className="section-subtitle">Selecciona el test que mejor se adapte a tus necesidades y comienza tu viaje de autoconocimiento</p>
+          <p className="section-subtitle">Selecciona la herramienta que mejor se adapte a tus necesidades y comienza tu proceso de autoconocimiento. Los resultados son orientativos; no constituyen diagnósticos ni pruebas psicométricas validadas.</p>
         </motion.div>
 
         <div className="cards-grid">
