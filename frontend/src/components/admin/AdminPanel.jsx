@@ -281,7 +281,7 @@ const AdminPanel = () => {
 
     if (resultado.restartContext) {
       const rutaLabel = String(resultado.restartContext.ruta || '').replace(/-/g, ' ');
-      infoExtra += '<span class="info-extra">Ruta ReStart: ' + rutaLabel + (resultado.restartContext.ultimoGrado ? ' · Último grado: ' + resultado.restartContext.ultimoGrado : '') + '</span>';
+      infoExtra += '<span class="info-extra">Ruta ReStart: ' + rutaLabel + (resultado.restartContext.ultimoGrado ? ' · Último cursado: ' + resultado.restartContext.ultimoGrado : '') + (resultado.restartContext.ultimoGradoAcreditado ? ' · Último acreditado: ' + resultado.restartContext.ultimoGradoAcreditado : '') + '</span>';
     }
 
     const analisisHTML = resultado.analisis ? `
