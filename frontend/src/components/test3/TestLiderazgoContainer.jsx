@@ -75,6 +75,10 @@ const TestLiderazgoContainer = ({ setUserData, userData }) => {
       toast.error('Por favor completa todos tus datos');
       return;
     }
+    if (!Number.isInteger(Number(userInfo.edad)) || Number(userInfo.edad) < 9 || Number(userInfo.edad) > 99) {
+      toast.error('La edad debe estar entre 9 y 99 años');
+      return;
+    }
     const todasRespondidas = Object.values(respuestas).every(v => v !== null);
     if (!todasRespondidas) {
       toast.error('Responde todas las preguntas para obtener un perfil válido');
@@ -172,7 +176,7 @@ const TestLiderazgoContainer = ({ setUserData, userData }) => {
                 </div>
                 <div className="input-group">
                   <label>Edad *</label>
-                  <input type="number" name="edad" value={userInfo.edad} onChange={handleUserInfoChange} placeholder="Tu edad" min="5" max="99" />
+                  <input type="number" name="edad" value={userInfo.edad} onChange={handleUserInfoChange} placeholder="Tu edad" min="9" max="99" />
                 </div>
                 <div className="input-group">
                   <label>Ocupación *</label>
@@ -189,7 +193,7 @@ const TestLiderazgoContainer = ({ setUserData, userData }) => {
               </div>
             </div>
 
-            <button className="btn btn-primary btn-block" onClick={() => setCurrentStep(1)} disabled={!userInfo.nombre || !userInfo.email || !userInfo.edad || !userInfo.ocupacion}>
+            <button className="btn btn-primary btn-block" onClick={() => setCurrentStep(1)} disabled={!userInfo.nombre || !userInfo.email || !userInfo.edad || Number(userInfo.edad) < 9 || Number(userInfo.edad) > 99 || !userInfo.ocupacion}>
               Comenzar Test <FaArrowRight />
             </button>
           </motion.div>
