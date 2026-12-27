@@ -257,7 +257,21 @@ const AdminPanel = () => {
       `;
     }
 
-    if (tipo === 'restart') {\n      titulo = 'Diagnóstico pedagógico ReStart';\n      const dominios = resultado.resultados?.dominios || [];\n      detallesHTML = dominios.map((d) => '<div class="detail-item"><span class="detail-label">' + d.nombre + '</span><span class="detail-value">' + d.aciertos + '/' + d.reactivos + '</span><div class="detail-bar"><div class="detail-fill" style="width:' + d.porcentaje + '%"></div></div><span class="detail-nivel">' + d.porcentaje + '% de aciertos en esta muestra</span></div>').join('');\n      dominanteHTML = '<div class="detail-descripcion">Resultado formativo inicial; no es calificación oficial ni determina elegibilidad o acreditación.</div>';\n    }\n\n    let infoExtra = '';
+    if (tipo === 'restart') {
+      titulo = 'Diagnóstico pedagógico ReStart';
+      const dominios = resultado.resultados?.dominios || [];
+      detallesHTML = dominios.map((d) => `
+        <div class="detail-item">
+          <span class="detail-label">${d.nombre}</span>
+          <span class="detail-value">${d.aciertos}/${d.reactivos}</span>
+          <div class="detail-bar"><div class="detail-fill" style="width: ${d.porcentaje}%;"></div></div>
+          <span class="detail-nivel">${d.porcentaje}% de aciertos en esta muestra</span>
+        </div>
+      `).join('');
+      dominanteHTML = '<div class="detail-descripcion">Resultado formativo inicial; no es calificación oficial ni determina elegibilidad o acreditación.</div>';
+    }
+
+    let infoExtra = '';
     if (resultado.ocupacion) {
       const ocupLabel = mapaOcupacionLabels[resultado.ocupacion] || resultado.ocupacion;
       infoExtra = `<span class="info-extra">${ocupLabel}${resultado.giroEspecifico ? ` · ${resultado.giroEspecifico}` : ''}${resultado.edad ? ` · ${resultado.edad} años` : ''}</span>`;
