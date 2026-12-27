@@ -8,10 +8,15 @@ exports.guardarResultado = async (req, res) => {
       return res.status(400).json({ error: 'Faltan datos requeridos' });
     }
 
+    const edadNumero = Number(edad);
+    if (!Number.isInteger(edadNumero) || edadNumero < 9 || edadNumero > 99) {
+      return res.status(400).json({ error: 'La edad debe estar entre 9 y 99 años' });
+    }
+
     const nuevoResultado = new Resultado({
       nombre: nombre.trim(),
       email: email || '',
-      edad: parseInt(edad) || null,
+      edad: edadNumero,
       ocupacion: ocupacion || null,
       giroEspecifico: giroEspecifico || null,
       tipoTest: tipoTest || 'inteligencias',
