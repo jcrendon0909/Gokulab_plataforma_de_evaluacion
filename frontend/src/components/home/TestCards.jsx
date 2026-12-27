@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { FaBrain, FaRocket, FaClock, FaChartBar, FaUsers } from 'react-icons/fa';
+import { FaBrain, FaRocket, FaClock, FaChartBar, FaUsers, FaGraduationCap } from 'react-icons/fa';
 import './TestCards.css';
 
 const TestCards = () => {
@@ -29,6 +29,16 @@ const TestCards = () => {
       time: '5-8 min'
     },
     // ===== NUEVO TEST DE LIDERAZGO =====
+    {
+      id: 'restart',
+      title: 'Diagnóstico pedagógico ReStart',
+      icon: <FaGraduationCap />,
+      description: 'Identifica tu punto de partida académico, fortalezas y temas por reforzar para construir una ruta personalizada de secundaria o preparatoria.',
+      features: ['Trayectoria académica', 'Reactivos por nivel', 'Orientación formativa'],
+      color: 'secondary',
+      path: '/test/restart',
+      time: '15-20 min'
+    },
     {
       id: 'liderazgo',
       title: 'Liderazgo Integral',
