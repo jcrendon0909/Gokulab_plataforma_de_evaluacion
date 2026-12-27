@@ -45,7 +45,7 @@ const banco = {
 };
 
 const domains = (level) => [...new Set(banco[level].map(q => q[0]))];
-const emptyProfile = { nombre:'', email:'', edad:'', nivel:'secundaria', ultimoGrado:'', documentos:'', tiempoFuera:'', objetivo:'', disponibilidad:'', accesoDigital:'', autonomiaDigital:'', apoyos:'', secundariaConcluida:'', tutorNombre:'', tutorEmail:'', tutorAutoriza:false };
+const emptyProfile = { nombre:'', email:'', edad:'', nivel:'secundaria', ultimoGrado:'', ultimoGradoAcreditado:'', documentos:'', tiempoFuera:'', objetivo:'', disponibilidad:'', accesoDigital:'', autonomiaDigital:'', apoyos:'', secundariaConcluida:'', tutorNombre:'', tutorEmail:'', tutorAutoriza:false };
 
 export default function RestartDiagnostic({ setUserData }) {
   const [profile,setProfile] = useState(emptyProfile);
@@ -80,7 +80,7 @@ export default function RestartDiagnostic({ setUserData }) {
       tutorNombre:stage==='adolescentes'?profile.tutorNombre.trim():null,
       tutorEmail:stage==='adolescentes'?profile.tutorEmail.trim():null,
       tutorAutoriza:stage==='adolescentes'?profile.tutorAutoriza:false,
-      restartContext:{ruta:route,secundariaConcluida:profile.secundariaConcluida,ultimoGrado:profile.ultimoGrado,documentos:profile.documentos,tiempoFuera:profile.tiempoFuera,objetivo:profile.objetivo,disponibilidad:profile.disponibilidad,accesoDigital:profile.accesoDigital,autonomiaDigital:profile.autonomiaDigital,apoyos:profile.apoyos},
+      restartContext:{ruta:route,secundariaConcluida:profile.secundariaConcluida,ultimoGrado:profile.ultimoGrado,ultimoGradoAcreditado:profile.ultimoGradoAcreditado,documentos:profile.documentos,tiempoFuera:profile.tiempoFuera,objetivo:profile.objetivo,disponibilidad:profile.disponibilidad,accesoDigital:profile.accesoDigital,autonomiaDigital:profile.autonomiaDigital,apoyos:profile.apoyos},
       resultados:{dominios:domainsResult,totalAciertos:domainsResult.reduce((s,d)=>s+d.aciertos,0),totalReactivos:questions.length,aplicacion:'diagnostico-formativo-inicial'},
       metadata:{version:'restart-diagnostico-1.0',respuestas:questions.map((q,i)=>({dominio:q[0],reactivo:i+1,respuesta:answers[i],correcta:answers[i]===q[4]}))}
     };
@@ -110,7 +110,7 @@ export default function RestartDiagnostic({ setUserData }) {
       <label>Correo electrónico *<input type="email" name="email" value={profile.email} onChange={change}/></label>
       <label>Edad *<input type="number" min="9" max="99" name="edad" value={profile.edad} onChange={change}/></label>
       <label>Ruta que deseas explorar *<select name="nivel" value={profile.nivel} onChange={change}><option value="secundaria">Secundaria</option><option value="preparatoria">Preparatoria</option></select></label>
-      <label>Último grado cursado o acreditado *<input name="ultimoGrado" value={profile.ultimoGrado} onChange={change} placeholder="Ej. 2.º de secundaria; secundaria concluida"/></label>
+      <label>Último grado cursado *<input name="ultimoGrado" value={profile.ultimoGrado} onChange={change} placeholder="Ej. 2.º de secundaria"/></label>\n      <label>Último grado acreditado<input name="ultimoGradoAcreditado" value={profile.ultimoGradoAcreditado} onChange={change} placeholder="Ej. 1.º de secundaria; secundaria concluida"/></label>
       <label>¿Concluiste la secundaria? (requisito para preparatoria)<select name="secundariaConcluida" value={profile.secundariaConcluida} onChange={change}><option value="">Selecciona</option><option value="si">Sí</option><option value="no">No</option><option value="no_se">No estoy seguro(a)</option></select></label>
       <label>Documentos disponibles<select name="documentos" value={profile.documentos} onChange={change}><option value="">Selecciona</option><option>Certificado</option><option>Boletas o constancias</option><option>Equivalencia o revalidación</option><option>No cuento con documentos ahora</option><option>Otro / necesito orientación</option></select></label>
       <label>¿Cuánto tiempo llevas sin estudiar?<select name="tiempoFuera" value={profile.tiempoFuera} onChange={change}><option value="">Selecciona</option><option>Actualmente estudio</option><option>Menos de un año</option><option>Entre 1 y 3 años</option><option>Entre 3 y 5 años</option><option>Más de 5 años</option></select></label>
