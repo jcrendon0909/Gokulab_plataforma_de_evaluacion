@@ -183,6 +183,7 @@ function construirPromptReStart(resultado) {
 Persona: ${resultado.nombre}; edad: ${resultado.edad || 'no indicada'}.
 Ruta: ${c.ruta || 'no especificada'}.
 Ultimo grado cursado: ${c.ultimoGrado || 'no indicado'}.
+Ultimo grado acreditado: ${c.ultimoGradoAcreditado || 'no indicado'}.
 Documentos escolares: ${c.documentos || 'no indicados'}.
 Tiempo sin estudiar: ${c.tiempoFuera || 'no indicado'}.
 Objetivo: ${c.objetivo || 'no indicado'}.
