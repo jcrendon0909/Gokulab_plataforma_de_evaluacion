@@ -182,6 +182,7 @@ function construirPromptReStart(resultado) {
     return `Evaluacion: Diagnostico pedagogico inicial ReStart.
 Persona: ${resultado.nombre}; edad: ${resultado.edad || 'no indicada'}.
 Ruta: ${c.ruta || 'no especificada'}.
+Declaracion de secundaria concluida: ${c.secundariaConcluida || 'no indicada'}.
 Ultimo grado cursado: ${c.ultimoGrado || 'no indicado'}.
 Ultimo grado acreditado: ${c.ultimoGradoAcreditado || 'no indicado'}.
 Documentos escolares: ${c.documentos || 'no indicados'}.
