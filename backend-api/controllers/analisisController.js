@@ -156,16 +156,16 @@ TAREA:
 Redacta un lectura orientativa del perfil de esta persona, con las siguientes cinco secciones. Cada seccion inicia con su titulo en mayusculas terminado en dos puntos.
 
 PERFIL GENERAL:
-Un parrafo de 5 a 7 oraciones que sintetice como se combinan sus inteligencias. Explica que tipo de perfil emerge y menciona al menos dos puntajes especificos que respalden tu interpretacion. Relaciona el perfil con su desempenio en el contexto de ${ocupacionTexto || 'su entorno profesional'}${giroTexto ? ` (${giroTexto})` : ''}.
+Un parrafo de 5 a 7 oraciones que sintetice como se combinan sus inteligencias. Explica que tipo de perfil emerge y menciona al menos dos puntajes especificos que respalden tu interpretacion. Relaciona el perfil solo con la funcion y actividades declaradas (${funcionTexto || 'funcion no especificada'}; ${actividadesTexto || 'actividades no especificadas'}). Si falta evidencia, utiliza ejemplos cotidianos neutrales y reconoce el limite.
 
 FORTALEZAS PRINCIPALES:
-Tres fortalezas numeradas como 1., 2. y 3., basadas en los puntajes mas altos. Cada una debe incluir: el nombre de la inteligencia, el puntaje exacto entre parentesis, y una explicacion de como se manifiesta especificamente en su trabajo o vida diaria como ${ocupacionTexto || 'profesional'}.
+Tres fortalezas numeradas como 1., 2. y 3., basadas en los puntajes mas altos. Cada una debe incluir: el nombre de la inteligencia, el puntaje exacto entre parentesis, y una explicacion de como podria manifestarse en las actividades que la persona declaro, sin atribuirle tareas o responsabilidades no mencionadas.
 
 AREAS DE OPORTUNIDAD:
-Dos areas numeradas como 1. y 2., basadas en los puntajes mas bajos. Cada una debe incluir: el nombre de la inteligencia, el puntaje exacto entre parentesis, y una explicacion honesta de como esa carencia puede limitar su desarrollo en su contexto actual.
+Dos areas numeradas como 1. y 2., basadas en los puntajes mas bajos. Cada una debe incluir: el nombre de la inteligencia, el puntaje exacto entre parentesis, y una oportunidad posible de practica, sin llamarla carencia ni inferir limitaciones laborales a partir del puntaje.
 
 EJERCICIOS PRACTICOS:
-Tres ejercicios numerados como 1., 2. y 3., dirigidos a fortalecer la inteligencia dominante. Cada ejercicio debe ser SMART y estar contextualizado a su ocupacion y giro.
+Tres ejercicios numerados como 1., 2. y 3., dirigidos a fortalecer la inteligencia dominante. Cada ejercicio debe ser SMART y contextualizado a sus actividades reales o intereses declarados; si no hay datos suficientes, utiliza escenarios cotidianos.
 
 MENSAJE FINAL:
 Un parrafo de 3 a 4 oraciones dirigido directamente a la persona, con un tono motivador, realista y sin frases hechas, que reconozca su contexto particular.`;
