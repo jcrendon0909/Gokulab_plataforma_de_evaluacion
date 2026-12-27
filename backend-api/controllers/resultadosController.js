@@ -12,8 +12,10 @@ exports.guardarResultado = async (req, res) => {
     if (!Number.isInteger(edadNumero) || edadNumero < 9 || edadNumero > 99) {
       return res.status(400).json({ error: 'La edad debe estar entre 9 y 99 años' });
     }
-    if (edadNumero < 18 && (!tutorNombre || !String(tutorNombre).trim() || !tutorEmail || !String(tutorEmail).trim() || tutorAutoriza !== true)) {
-      return res.status(400).json({ error: 'Para participantes menores de 18 años se requiere la autorización de madre, padre o tutor' });
+    const tutorEmailNormalizado = String(tutorEmail || '').trim().toLowerCase();
+    const correoValido = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(tutorEmailNormalizado);
+    if (edadNumero < 18 && (!tutorNombre || !String(tutorNombre).trim() || !correoValido || tutorAutoriza !== true)) {
+      return res.status(400).json({ error: 'Para participantes menores de 18 años se requiere nombre, correo válido y autorización de madre, padre o tutor' });
     }
 
     const nuevoResultado = new Resultado({
@@ -21,7 +23,7 @@ exports.guardarResultado = async (req, res) => {
       email: email || '',
       edad: edadNumero,
       tutorNombre: edadNumero < 18 ? String(tutorNombre).trim() : null,
-      tutorEmail: edadNumero < 18 ? String(tutorEmail).trim().toLowerCase() : null,
+      tutorEmail: edadNumero < 18 ? tutorEmailNormalizado : null,
       tutorAutoriza: edadNumero < 18,
       tutorConsentimientoFecha: edadNumero < 18 ? new Date() : null,
       ocupacion: ocupacion || null,
