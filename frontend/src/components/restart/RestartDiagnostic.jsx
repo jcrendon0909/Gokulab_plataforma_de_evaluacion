@@ -67,6 +67,10 @@ export default function RestartDiagnostic({ setUserData }) {
     setStep(1);
   };
   const submit = async () => {
+    // Las previews de Cloudflare comparten el API de Render; bloquear envíos para no contaminar MongoDB de producción.
+    if (window.location.hostname.endsWith('.pages.dev')) {
+      return toast.error('Vista de prueba: el envío está deshabilitado para proteger los datos de producción.');
+    }
     if(Object.keys(answers).length !== questions.length) return toast.error('Responde todos los reactivos para completar esta aplicación.');
     setSaving(true);
     const domainsResult=domains(level).map(nombre=>{
@@ -88,7 +92,6 @@ export default function RestartDiagnostic({ setUserData }) {
       const saved=await api.guardarResultado(data);
       if(!saved.success && !saved.warning) throw new Error('No se pudo guardar el diagnóstico.');
       setUserData?.({nombre:data.nombre,email:data.email});
-      localStorage.setItem('gokulab_user',JSON.stringify({nombre:data.nombre,email:data.email}));
       setResult({domains:domainsResult,id:saved.id});
       setStep(2);
       toast.success('Diagnóstico guardado.');
