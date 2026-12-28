@@ -77,6 +77,16 @@ const api = {
     return response.data;
   },
 
+  listarSolicitudesReStart: async (page = 1, limit = 50) => {
+    const response = await apiClient.get(`/restart-leads?page=${page}&limit=${limit}`);
+    return response.data;
+  },
+
+  actualizarEstadoSolicitudReStart: async (id, status) => {
+    const response = await apiClient.patch(`/restart-leads/${id}/status`, { status });
+    return response.data;
+  },
+
   consultarResultados: async (nombre, tipo = '') => {
     const params = new URLSearchParams({ nombre });
     if (tipo) params.append('tipo', tipo);
