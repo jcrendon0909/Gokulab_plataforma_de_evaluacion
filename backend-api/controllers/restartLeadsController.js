@@ -1,0 +1,52 @@
+const RestartLead = require('../models/RestartLead');
+const { validateRestartLead } = require('../utils/restartLeadValidation');
+
+exports.solicitarSeguimiento = async (req, res) => {
+  if (process.env.RESTART_LEADS_ENABLED !== 'true' || !process.env.RESTART_PRIVACY_NOTICE_VERSION || !process.env.RESTART_PRIVACY_NOTICE_URL) {
+    return res.status(503).json({ error: 'El seguimiento ReStart aún no está habilitado.' });
+  }
+
+  const validation = validateRestartLead(req.body);
+  if (validation.error) return res.status(400).json({ error: validation.error });
+  const now = new Date();
+  const { name, emailNormalized, phone, preferredChannel } = validation.value;
+  const consent = {
+    noticeVersion: process.env.RESTART_PRIVACY_NOTICE_VERSION,
+    noticeUrl: process.env.RESTART_PRIVACY_NOTICE_URL,
+    purpose: 'respond_to_followup_request',
+    acceptedAt: now,
+    source: 'restart_followup_form'
+  };
+
+  try {
+    await RestartLead.findOneAndUpdate(
+      { emailNormalized },
+      {
+        $set: { name, phone, preferredChannel, consent, status: 'new', lastRequestedAt: now },
+        $setOnInsert: { emailNormalized, requestType: 'restart_follow_up', createdAt: now },
+        $inc: { requestCount: 1 }
+      },
+      { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true }
+    );
+    return res.status(202).json({ success: true, message: 'Solicitud recibida.' });
+  } catch (error) {
+    // No registrar datos de contacto ni el cuerpo de la solicitud.
+    console.error('Error procesando solicitud de seguimiento ReStart.');
+    return res.status(500).json({ error: 'No fue posible registrar la solicitud.' });
+  }
+};
+
+exports.listarSolicitudes = async (req, res) => {
+  try {
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(50, Math.max(1, Number.parseInt(req.query.limit, 10) || 20));
+    const [data, total] = await Promise.all([
+      RestartLead.find({}).select('-__v').sort({ lastRequestedAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
+      RestartLead.countDocuments({})
+    ]);
+    return res.json({ data, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
+  } catch (error) {
+    console.error('Error consultando solicitudes de seguimiento ReStart.');
+    return res.status(500).json({ error: 'No fue posible consultar las solicitudes.' });
+  }
+};
