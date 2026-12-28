@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 
 const RestartLeadSchema = new mongoose.Schema({
   name: { type: String, required: true, trim: true, maxlength: 120 },
-  emailNormalized: { type: String, required: true, trim: true, lowercase: true, maxlength: 254, unique: true, index: true },
+  emailNormalized: { type: String, required: true, trim: true, lowercase: true, maxlength: 254, unique: true },
   phone: { type: String, trim: true, default: null, maxlength: 25 },
   preferredChannel: { type: String, enum: ['email', 'whatsapp'], required: true },
   requestType: { type: String, enum: ['restart_follow_up'], default: 'restart_follow_up', immutable: true },
