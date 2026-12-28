@@ -56,6 +56,8 @@ exports.generarAnalisis = async (req, res) => {
             prompt = construirPromptEmprendedor(resultado);
         } else if (resultado.tipoTest === 'liderazgo') {
             prompt = construirPromptLiderazgo(resultado);
+        } else if (resultado.tipoTest === 'restart') {
+            prompt = construirPromptReStart(resultado);
         } else {
             return res.status(400).json({ error: 'Tipo de test no soportado' });
         }
@@ -80,6 +82,23 @@ exports.generarAnalisis = async (req, res) => {
         res.status(500).json({ error: error.message || 'Error al generar el análisis' });
     }
 };
+
+function construirPromptReStart(resultado) {
+    const dominios = resultado.resultados?.dominios || [];
+    const contexto = resultado.restartContext || {};
+    const puntajes = dominios.map(d => `- ${d.nombre}: ${d.aciertos}/${d.reactivos} (${d.porcentaje}%)`).join('\n');
+    return `Elabora una síntesis pedagógica inicial y prudente para ${resultado.nombre}. Este diagnóstico es una muestra breve, formativa y no estandarizada: no es una prueba psicométrica, no diagnostica, no asigna grado escolar y no determina elegibilidad ni acreditación.
+
+RUTA: ${contexto.ruta || 'No especificada'}
+EDAD: ${resultado.edad || 'No indicada'}
+TRAYECTORIA: último grado cursado: ${contexto.ultimoGrado || 'No indicado'}; último grado acreditado: ${contexto.ultimoGradoAcreditado || 'No indicado'}; documentos: ${contexto.documentos || 'No indicado'}; tiempo fuera: ${contexto.tiempoFuera || 'No indicado'}.
+OBJETIVO Y DISPONIBILIDAD: ${contexto.objetivo || 'No indicado'}; ${contexto.disponibilidad || 'No indicada'}.
+ACCESO Y APOYOS: acceso digital: ${contexto.accesoDigital || 'No indicado'}; autonomía: ${contexto.autonomiaDigital || 'No indicada'}; apoyos: ${contexto.apoyos || 'No indicados'}.
+RESULTADOS POR DOMINIO:
+${puntajes}
+
+Entrega: 1) hallazgos observables vinculados exclusivamente a los aciertos de esta muestra; 2) fortalezas que conviene aprovechar; 3) temas que requieren exploración adicional, sin etiquetar ni inferir incapacidad; 4) preguntas para la entrevista con un especialista; 5) próximos pasos sugeridos para revisar antecedentes y contrastar con la vía oficial vigente. Distingue claramente los datos declarados de las hipótesis por verificar. No inventes requisitos, equivalencias ni recomendaciones clínicas.`;
+}
 
 // ============================================
 // UTILIDAD: MAPA DE OCUPACIÓN
