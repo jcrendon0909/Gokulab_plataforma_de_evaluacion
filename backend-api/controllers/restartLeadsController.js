@@ -1,15 +1,6 @@
 const RestartLead = require('../models/RestartLead');
 const { validateRestartLead } = require('../utils/restartLeadValidation');
-
-function addCalendarMonths(date, months) {
-  const result = new Date(date);
-  const day = result.getUTCDate();
-  result.setUTCDate(1);
-  result.setUTCMonth(result.getUTCMonth() + months);
-  const lastDay = new Date(Date.UTC(result.getUTCFullYear(), result.getUTCMonth() + 1, 0)).getUTCDate();
-  result.setUTCDate(Math.min(day, lastDay));
-  return result;
-}
+const { addCalendarMonths } = require('../utils/restartLeadRetention');
 
 function isFollowupEnabled() {
   let noticeUrl;
