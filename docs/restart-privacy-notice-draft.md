@@ -2,7 +2,7 @@
 
 > **ESTADO: BORRADOR NO PUBLICABLE.** Requiere confirmación del responsable, configuración real de proveedores y regiones, definición de conservación y revisión jurídica mexicana. No activar las banderas de captura con este documento.
 
-**Versión de trabajo:** 0.1 · **Fecha:** 28 de diciembre de 2026
+**Versión de trabajo:** 0.2 · **Fecha:** 28 de diciembre de 2026
 
 ## 1. Responsable y domicilio
 
@@ -11,9 +11,9 @@ Para este borrador se utiliza la información institucional proporcionada por G�
 - **Responsable indicado:** Claudia Sierra Magaña, persona física.
 - **Nombre comercial:** GōkuLab.
 - **Correo de privacidad y contacto:** contacto@gokulab.mx.
-- **Domicilio propuesto:** Av. Adolfo López Mateos 201-418, MZ 001, Santa Cruz Acatlán, C.P. 53150, Naucalpan de Juárez, Estado de México.
+- **Domicilio confirmado para notificaciones de privacidad y solicitudes ARCO:** Av. Adolfo López Mateos 201-418, MZ 001, Santa Cruz Acatlán, C.P. 53150, Naucalpan de Juárez, Estado de México.
 
-**Pendiente obligatorio:** confirmar que el domicilio propuesto es el domicilio legal del responsable para notificaciones y validar si el responsable debe identificarse con algún nombre o carácter adicional. No publicar hasta confirmar.
+La persona responsable confirmó expresamente que este domicilio también es el domicilio legal de Claudia Sierra Magaña para recibir notificaciones de privacidad y solicitudes ARCO. La revisión jurídica final deberá validar la forma completa de identificación del responsable en el aviso.
 
 ## 2. Datos personales tratados en la solicitud voluntaria ReStart
 
@@ -99,14 +99,14 @@ El responsable comunicará cambios sustanciales mediante el sitio web de GōkuLa
 
 ## 12. Aviso simplificado propuesto para el formulario
 
-“GōkuLab, por conducto de Claudia Sierra Magaña (dato y domicilio sujetos a confirmación final), tratará tu nombre, correo y, si lo proporcionas, teléfono/WhatsApp para responder tu solicitud voluntaria de orientación ReStart. Este formulario es solo para personas adultas. No usamos esta solicitud para campañas publicitarias. Consulta el aviso integral en [URL PÚBLICA DEL AVISO]. Para privacidad y derechos ARCO escribe a contacto@gokulab.mx.”
+“GōkuLab, por conducto de Claudia Sierra Magaña, con domicilio en Av. Adolfo López Mateos 201-418, MZ 001, Santa Cruz Acatlán, C.P. 53150, Naucalpan de Juárez, Estado de México, tratará tu nombre, correo y, si lo proporcionas, teléfono/WhatsApp para responder tu solicitud voluntaria de orientación ReStart. Este formulario es solo para personas adultas. No usamos esta solicitud para campañas publicitarias. Consulta el aviso integral en [URL PÚBLICA DEL AVISO]. Para privacidad y derechos ARCO escribe a contacto@gokulab.mx.”
 
-Este texto simplificado no debe publicarse hasta confirmar responsable, domicilio, URL integral y mapa real de proveedores.
+Este texto simplificado no debe publicarse hasta completar la revisión jurídica, asignar la URL integral definitiva y verificar el mapa real de proveedores.
 
 ## 13. Lista de cierre previa a publicación
 
 - [ ] Confirmar identidad y carácter jurídico del responsable.
-- [ ] Confirmar domicilio legal para notificaciones.
+- [x] Confirmar domicilio legal para notificaciones (confirmado expresamente por el responsable el 28-12-2026).
 - [ ] Confirmar si el formulario será solo para adultos (la implementación actual así lo limita).
 - [ ] Confirmar región/proveedor cloud de MongoDB Atlas.
 - [ ] Confirmar plan, términos, DPA, región, backups y retención de Render.
