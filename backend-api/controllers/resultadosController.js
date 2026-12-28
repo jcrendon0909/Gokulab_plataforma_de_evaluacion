@@ -10,7 +10,7 @@ exports.guardarResultado = async (req, res) => {
       return res.status(400).json({ error: 'Nombre o resultados inválidos' });
     }
     if ((email != null && typeof email !== 'string') || emailNormalizado.length > 254 ||
-        (emailNormalizado && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(emailNormalizado))) {
+        (emailNormalizado && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailNormalizado))) {
       return res.status(400).json({ error: 'Correo electrónico inválido' });
     }
 
