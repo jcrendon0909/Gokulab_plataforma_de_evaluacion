@@ -4,6 +4,11 @@ exports.guardarResultado = async (req, res) => {
   try {
     const { nombre, email, edad, ocupacion, giroEspecifico, funcionPrincipal, actividadesHabituales, interesExplorar, restartContext, metadata, tutorNombre, tutorEmail, tutorAutoriza, tipoTest, resultados, inteligenciaDominante } = req.body;
 
+    // ReStart permanece cerrado en el API público hasta aprobar aviso, finalidades y consentimiento.
+    if (tipoTest === 'restart') {
+      return res.status(503).json({ error: 'El registro ReStart está temporalmente deshabilitado mientras se concluye la revisión de privacidad.' });
+    }
+
     const nombreNormalizado = typeof nombre === 'string' ? nombre.trim() : '';
     const emailNormalizado = typeof email === 'string' ? email.trim().toLowerCase() : '';
     if (!nombreNormalizado || nombreNormalizado.length > 120 || !resultados || typeof resultados !== 'object') {
