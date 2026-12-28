@@ -52,3 +52,16 @@ exports.listarSolicitudes = async (req, res) => {
     return res.status(500).json({ error: 'No fue posible consultar las solicitudes.' });
   }
 };
+
+exports.actualizarEstado = async (req, res) => {
+  const allowed = ['new', 'contacted', 'closed'];
+  if (!allowed.includes(req.body?.status)) return res.status(400).json({ error: 'Estado inválido' });
+  try {
+    const lead = await RestartLead.findByIdAndUpdate(req.params.id, { $set: { status: req.body.status } }, { new: true, runValidators: true }).select('-__v').lean();
+    if (!lead) return res.status(404).json({ error: 'Solicitud no encontrada' });
+    return res.json({ success: true, data: lead });
+  } catch (error) {
+    console.error('Error actualizando estado de solicitud ReStart.');
+    return res.status(500).json({ error: 'No fue posible actualizar la solicitud.' });
+  }
+};
