@@ -2,25 +2,45 @@ const Resultado = require('../models/Resultado');
 
 exports.guardarResultado = async (req, res) => {
   try {
-    const { nombre, email, edad, ocupacion, giroEspecifico, tutorNombre, tutorEmail, tutorAutoriza, tipoTest, resultados, inteligenciaDominante } = req.body;
+    const { nombre, email, edad, ocupacion, giroEspecifico, funcionPrincipal, actividadesHabituales, interesExplorar, restartContext, metadata, tutorNombre, tutorEmail, tutorAutoriza, tipoTest, resultados, inteligenciaDominante } = req.body;
 
-    if (!nombre || !resultados) {
-      return res.status(400).json({ error: 'Faltan datos requeridos' });
+    // ReStart permanece cerrado en el API público hasta aprobar aviso, finalidades y consentimiento.
+    if (tipoTest === 'restart') {
+      return res.status(503).json({ error: 'El registro ReStart está temporalmente deshabilitado mientras se concluye la revisión de privacidad.' });
+    }
+
+    const nombreNormalizado = typeof nombre === 'string' ? nombre.trim() : '';
+    const emailNormalizado = typeof email === 'string' ? email.trim().toLowerCase() : '';
+    if (!nombreNormalizado || nombreNormalizado.length > 120 || !resultados || typeof resultados !== 'object') {
+      return res.status(400).json({ error: 'Nombre o resultados inválidos' });
+    }
+    if ((email != null && typeof email !== 'string') || emailNormalizado.length > 254 ||
+        (emailNormalizado && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailNormalizado))) {
+      return res.status(400).json({ error: 'Correo electrónico inválido' });
     }
 
     const edadNumero = Number(edad);
     if (!Number.isInteger(edadNumero) || edadNumero < 9 || edadNumero > 99) {
       return res.status(400).json({ error: 'La edad debe estar entre 9 y 99 años' });
     }
-    const tutorEmailNormalizado = String(tutorEmail || '').trim().toLowerCase();
+    if (tipoTest === 'restart') {
+      const rutasReStart = ['secundaria-adolescentes', 'secundaria-adultos', 'preparatoria-adolescentes', 'preparatoria-adultos'];
+      const ruta = restartContext && restartContext.ruta;
+      if (!rutasReStart.includes(ruta)) return res.status(400).json({ error: 'Selecciona una ruta ReStart válida' });
+      if (ruta.startsWith('secundaria-') && edadNumero < 15) return res.status(400).json({ error: 'ReStart Secundaria está disponible desde los 15 años' });
+      if (ruta.endsWith('-adolescentes') !== (edadNumero < 18)) return res.status(400).json({ error: 'La ruta seleccionada no corresponde al segmento de edad declarado' });
+      if (ruta.startsWith('preparatoria-') && restartContext.secundariaConcluida !== 'si') return res.status(400).json({ error: 'Para la ruta de preparatoria se requiere declarar secundaria concluida' });
+    }
+
+    const tutorEmailNormalizado = typeof tutorEmail === 'string' ? tutorEmail.trim().toLowerCase() : '';
     const correoValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(tutorEmailNormalizado);
-    if (edadNumero < 18 && (!tutorNombre || !String(tutorNombre).trim() || !correoValido || tutorAutoriza !== true)) {
+    if (edadNumero < 18 && (typeof tutorNombre !== 'string' || !tutorNombre.trim() || tutorNombre.trim().length > 120 || !correoValido || tutorEmailNormalizado.length > 254 || tutorAutoriza !== true)) {
       return res.status(400).json({ error: 'Para participantes menores de 18 años se requiere nombre, correo válido y autorización de madre, padre o tutor' });
     }
 
     const nuevoResultado = new Resultado({
-      nombre: nombre.trim(),
-      email: email || '',
+      nombre: nombreNormalizado,
+      email: emailNormalizado,
       edad: edadNumero,
       tutorNombre: edadNumero < 18 ? String(tutorNombre).trim() : null,
       tutorEmail: edadNumero < 18 ? tutorEmailNormalizado : null,
@@ -28,6 +48,11 @@ exports.guardarResultado = async (req, res) => {
       tutorConsentimientoFecha: edadNumero < 18 ? new Date() : null,
       ocupacion: ocupacion || null,
       giroEspecifico: giroEspecifico || null,
+      funcionPrincipal: funcionPrincipal || null,
+      actividadesHabituales: actividadesHabituales || null,
+      interesExplorar: interesExplorar || null,
+      restartContext: tipoTest === 'restart' ? restartContext || null : null,
+      metadata: metadata || null,
       tipoTest: tipoTest || 'inteligencias',
       resultados,
       inteligenciaDominante: inteligenciaDominante || null

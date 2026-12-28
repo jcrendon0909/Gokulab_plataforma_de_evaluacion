@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { FaBrain, FaRocket, FaClock, FaChartBar, FaUsers } from 'react-icons/fa';
+import { FaBrain, FaRocket, FaClock, FaChartBar, FaUsers, FaGraduationCap } from 'react-icons/fa';
 import './TestCards.css';
 
 const TestCards = () => {
@@ -37,6 +37,16 @@ const TestCards = () => {
       features: ['42 preguntas', '7 dimensiones', 'Perfil detallado'],
       color: 'primary',
       path: '/test/liderazgo',
+      time: '15-20 min'
+    },
+    {
+      id: 'restart',
+      title: 'Diagnóstico pedagógico ReStart',
+      icon: <FaGraduationCap />,
+      description: 'Identifica tu punto de partida académico y construye una ruta de acompañamiento para retomar o continuar tus estudios.',
+      features: ['Secundaria y preparatoria', 'Adolescentes y adultos', 'Orientación formativa'],
+      color: 'secondary',
+      path: '/test/restart',
       time: '15-20 min'
     }
   ];

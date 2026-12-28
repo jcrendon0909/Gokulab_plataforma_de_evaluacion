@@ -527,13 +527,13 @@ const AdminPanel = () => {
                         )}
                       </div>
                       <span className="result-badge">
-                        {result.tipoTest === 'inteligencias' ? '🧠' : result.tipoTest === 'emprendedor' ? '🚀' : '👥'}
+                        {result.tipoTest === 'inteligencias' ? '🧠' : result.tipoTest === 'emprendedor' ? '🚀' : result.tipoTest === 'restart' ? '🎓' : '👥'}
                       </span>
                     </div>
                     <div className="result-meta">
                       <span className="result-tipo">
                         {result.tipoTest === 'inteligencias' ? 'Inteligencias Múltiples' :
-                         result.tipoTest === 'emprendedor' ? 'Actitud Emprendedora' : 'Liderazgo Integral'}
+                         result.tipoTest === 'emprendedor' ? 'Actitud Emprendedora' : result.tipoTest === 'restart' ? 'Diagnóstico pedagógico ReStart' : 'Liderazgo Integral'}
                       </span>
                       <span className="result-fecha"><FaCalendar /> {formatDate(result.fecha)}</span>
                       {result.analisis ? (
@@ -596,6 +596,22 @@ const AdminPanel = () => {
                                 <div className="detail-bar"><div className="detail-fill" style={{ width: `${(attr.puntaje / 5) * 100}%` }} /></div>
                               </div>
                             ))}
+                          </div>
+                        ) : result.tipoTest === 'restart' ? (
+                          <div className="detail-inteligencias">
+                            <p><strong>Ruta:</strong> {result.restartContext?.ruta || 'No especificada'}</p>
+                            <p><strong>Último grado cursado:</strong> {result.restartContext?.ultimoGrado || 'No indicado'}</p>
+                            <p><strong>Objetivo:</strong> {result.restartContext?.objetivo || 'No indicado'}</p>
+                            <p><strong>Apoyos solicitados:</strong> {result.restartContext?.apoyos || 'No indicados'}</p>
+                            {(result.resultados?.dominios || []).map((d, i) => (
+                              <div key={i} className="detail-item">
+                                <span className="detail-label">{d.nombre}</span>
+                                <span className="detail-value">{d.aciertos}/{d.reactivos}</span>
+                                <div className="detail-bar"><div className="detail-fill" style={{ width: `${d.porcentaje}%` }} /></div>
+                                <span className="detail-nivel">{d.porcentaje}% de aciertos en esta muestra</span>
+                              </div>
+                            ))}
+                            <p><em>Resultado formativo; no es calificación oficial ni determina elegibilidad o acreditación.</em></p>
                           </div>
                         ) : (
                           <div className="detail-liderazgo">

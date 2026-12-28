@@ -13,11 +13,13 @@ const app = express();
 // 1. MIDDLEWARES GENERALES
 // ========================
 app.use(helmet());
+// Render termina TLS/proxy antes de llegar a Express.
+app.set('trust proxy', 1);
 app.use(cors({
   origin: ['https://test.gokulab.mx', 'https://gokulab-plataforma-de-evaluacion.pages.dev'],
   credentials: true
 }));
-app.use(express.json());
+app.use(express.json({ limit: '32kb' }));
 
 // ========================
 // 2. CONEXIÓN A MONGODB
@@ -62,6 +64,18 @@ app.use('/api/resultados', (req, res, next) => {
   }
   return next();
 });
+
+// Protección antiabuso del punto público de recepción de diagnósticos.
+// Límite por IP: 8 envíos cada 15 minutos; no afecta consultas administrativas.
+const { rateLimit } = require('express-rate-limit');
+const guardarResultadoLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 8,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Se alcanzó el límite temporal de envíos. Intenta nuevamente más tarde.' }
+});
+app.use('/api/resultados/guardar', guardarResultadoLimiter);
 
 // ========================
 // 4. RUTAS
