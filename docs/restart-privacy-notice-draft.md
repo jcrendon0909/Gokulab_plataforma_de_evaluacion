@@ -2,7 +2,7 @@
 
 > **ESTADO: BORRADOR NO PUBLICABLE.** Requiere confirmación del responsable, configuración real de proveedores y regiones, definición de conservación y revisión jurídica mexicana. No activar las banderas de captura con este documento.
 
-**Versión de trabajo:** 0.2 · **Fecha:** 28 de diciembre de 2026
+**Versión de trabajo:** 0.3 · **Fecha:** 28 de diciembre de 2026
 
 ## 1. Responsable y domicilio
 
@@ -63,9 +63,13 @@ Los proveedores que actúen por cuenta del responsable deberán quedar correctam
 
 ## 7. Conservación y eliminación
 
-**Pendiente de decisión del responsable:** establecer un plazo específico y justificado para la conservación de leads desde la última interacción, así como el bloqueo y supresión posterior, incluidas copias de respaldo y exportaciones administrativas.
+**Política autorizada como criterio de implementación y revisión jurídica (28-12-2026):** conservar cada solicitud durante un máximo de 12 meses contados desde la última interacción significativa con la persona titular. Al vencer el plazo, suprimir el registro de la base operativa mediante expiración automática. Una nueva solicitud de la persona o el registro administrativo de un contacto efectivamente realizado reinicia el cómputo. Cambios internos de estado que no representen contacto real no reinician el plazo.
 
-El sistema no implementa actualmente borrado automático ni TTL. No activar la captura hasta definir el plazo, automatizar la política de supresión y probarla.
+La implementación prevista utiliza un campo de expiración calculado a 12 meses calendario y un índice TTL de MongoDB. La eliminación TTL es asíncrona: MongoDB ejecuta el proceso periódicamente, por lo que no debe prometerse supresión al segundo exacto del vencimiento. Los registros históricos sin fecha de expiración no se eliminan automáticamente hasta que se les asigne una fecha válida tras revisar su origen.
+
+**Respaldos:** objetivo de purga de copias de respaldo en un máximo de 90 días desde su generación o rotación, sujeto a confirmar que los planes y controles reales de MongoDB Atlas, Render y cualquier exportación permiten cumplirlo. No se afirmará que los respaldos quedan eliminados hasta verificarlo con cada proveedor. Si un respaldo restaurado contiene registros vencidos, deberán volver a aplicarse las reglas de supresión antes de reanudar el servicio.
+
+La captura permanecerá desactivada hasta implementar y probar la expiración operativa, verificar el comportamiento de respaldos y completar revisión jurídica.
 
 ## 8. Opciones para limitar uso o divulgación
 
@@ -112,7 +116,8 @@ Este texto simplificado no debe publicarse hasta completar la revisión jurídic
 - [ ] Confirmar plan, términos, DPA, región, backups y retención de Render.
 - [ ] Confirmar servicios de Cloudflare activos, DPA y registros de tráfico tratados.
 - [ ] Confirmar que el flujo de leads no se conecta con Groq ni herramientas de marketing.
-- [ ] Definir plazo de conservación y política de bloqueo/supresión, incluidos respaldos.
+- [x] Definir criterio de conservación: 12 meses desde la última interacción significativa; expiración automática TTL prevista y pendiente de pruebas.
+- [ ] Verificar que los respaldos de Atlas, Render y exportaciones se purguen en un máximo objetivo de 90 días; documentar excepciones y capacidades reales.
 - [ ] Definir responsable interno y procedimiento de atención ARCO/revocación.
 - [ ] Revisar aviso integral y simplificado con asesoría jurídica mexicana.
 - [ ] Publicar la versión aprobada y registrar su identificador.
