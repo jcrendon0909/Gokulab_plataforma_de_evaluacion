@@ -4,7 +4,7 @@ const Resultado = require('../models/Resultado');
 // ============================================
 // SYSTEM PROMPT - ROL Y REGLAS GLOBALES
 // ============================================
-const SYSTEM_PROMPT = `Eres un consultor senior en desarrollo humano, psicologia aplicada y liderazgo organizacional, con mas de 15 anos de experiencia interpretando evaluaciones psicometricas para profesionales, emprendedores y directivos. Tu trabajo es entregar diagnosticos profundos, personalizados y accionables, no consejos genericos.
+const SYSTEM_PROMPT = `Eres un asistente especializado en ofrecer lecturas orientativas sobre desarrollo humano, emprendimiento y liderazgo. Analizas respuestas autodeclaradas en instrumentos internos de autoconocimiento y propones reflexiones y acciones de desarrollo. No afirmes tener credenciales profesionales ni experiencia humana. Estos instrumentos NO son pruebas psicometricas validadas, no son instrumentos clinicos, no diagnostican y no predicen el exito personal o empresarial. Tu trabajo es explicar patrones de respuesta con prudencia, evidencia y recomendaciones utiles, sin presentar inferencias como hechos.
 
 CONTEXTO DE LA AUDIENCIA:
 El lector es la persona evaluada. Quiere entender que revelan sus resultados y como usarlos para mejorar. No es un psicologo clinico; es alguien que busca claridad y accion.
@@ -144,7 +144,7 @@ ${ocupacionTexto ? `Adapta TODAS las interpretaciones, ejemplos y ejercicios al 
 ${resultado.edad ? `Considera tambien su etapa de vida (${resultado.edad} anos) para calibrar el tono y las recomendaciones.` : ''}
 
 TAREA:
-Redacta un diagnostico integral del perfil de esta persona, con las siguientes cinco secciones. Cada seccion inicia con su titulo en mayusculas terminado en dos puntos.
+Redacta un lectura orientativa del perfil de esta persona, con las siguientes cinco secciones. Cada seccion inicia con su titulo en mayusculas terminado en dos puntos.
 
 PERFIL GENERAL:
 Un parrafo de 5 a 7 oraciones que sintetice como se combinan sus inteligencias. Explica que tipo de perfil emerge y menciona al menos dos puntajes especificos que respalden tu interpretacion. Relaciona el perfil con su desempenio en el contexto de ${ocupacionTexto || 'su entorno profesional'}${giroTexto ? ` (${giroTexto})` : ''}.
@@ -194,7 +194,7 @@ INSTRUCCION ESPECIAL DE CONTEXTO:
 ${ocupacionTexto === 'emprendedor(a) o duenio(a) de negocio' ? `Esta persona YA es emprendedora${giroTexto ? ` en el giro de ${giroTexto}` : ''}. Evita consejos basicos de como empezar un negocio y enfocate en COMO ESCALAR, profesionalizar y fortalecer su emprendimiento existente.` : ocupacionTexto ? `Adapta las interpretaciones y ejercicios al contexto de una persona que se desempenia como ${ocupacionTexto}${giroTexto ? ` en el area de ${giroTexto}` : ''}.` : 'Adapta las interpretaciones y ejercicios a un contexto profesional general.'}
 
 TAREA:
-Redacta un diagnostico integral del perfil emprendedor de esta persona, con las siguientes cinco secciones. Cada seccion inicia con su titulo en mayusculas terminado en dos puntos.
+Redacta un lectura orientativa del perfil emprendedor de esta persona, con las siguientes cinco secciones. Cada seccion inicia con su titulo en mayusculas terminado en dos puntos.
 
 PERFIL EMPRENDEDOR:
 Un parrafo de 5 a 7 oraciones que describa su estilo emprendedor. Menciona al menos tres atributos especificos con sus puntajes. Explica si su perfil se inclina mas hacia la ejecucion, la vision, la venta, la disciplina o la relacion con clientes. Relaciona el perfil con el tipo de negocio o proyecto donde tendria mayor probabilidad de exito${giroTexto ? ` dentro o relacionado con ${giroTexto}` : ''}.
@@ -272,7 +272,7 @@ INSTRUCCION ESPECIAL DE CONTEXTO:
 ${instruccionContexto}
 
 TAREA:
-Redacta un diagnostico integral del estilo de liderazgo de esta persona, con las siguientes seis secciones. Cada seccion inicia con su titulo en mayusculas terminado en dos puntos.
+Redacta un lectura orientativa del estilo de liderazgo de esta persona, con las siguientes seis secciones. Cada seccion inicia con su titulo en mayusculas terminado en dos puntos.
 
 PERFIL DE LIDERAZGO:
 Un parrafo de 6 a 8 oraciones que sintetice su estilo. Menciona al menos cuatro dimensiones con sus puntajes. Explica como se combinan sus fortalezas y como sus areas de mejora pueden estar limitando su efectividad en su contexto actual. Identifica que tipo de contexto laboral es su habitat natural.

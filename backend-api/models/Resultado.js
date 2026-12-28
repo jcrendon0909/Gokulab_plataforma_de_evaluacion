@@ -13,8 +13,27 @@ const ResultadoSchema = new mongoose.Schema({
   },
   edad: {
     type: Number,
-    min: 5,
+    min: 9,
     max: 99
+  },
+  tutorNombre: {
+    type: String,
+    trim: true,
+    default: null
+  },
+  tutorEmail: {
+    type: String,
+    trim: true,
+    lowercase: true,
+    default: null
+  },
+  tutorAutoriza: {
+    type: Boolean,
+    default: false
+  },
+  tutorConsentimientoFecha: {
+    type: Date,
+    default: null
   },
   ocupacion: {
     type: String,

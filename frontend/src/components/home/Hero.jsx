@@ -42,8 +42,7 @@ const Hero = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.6 }}
           >
-            Conoce tus habilidades únicas y desarrolla tu espíritu emprendedor 
-            con nuestras evaluaciones científicamente diseñadas.
+            Explora tus fortalezas y áreas de desarrollo con herramientas de autoconocimiento y recomendaciones orientativas.
           </motion.p>
 
           <motion.div 

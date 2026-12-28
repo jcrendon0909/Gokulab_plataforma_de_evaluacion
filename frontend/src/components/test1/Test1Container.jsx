@@ -22,7 +22,10 @@ const Test1Container = ({ setUserData, userData }) => {
     email: userData?.email || '',
     edad: '',
     ocupacion: '',
-    giroEspecifico: ''
+    giroEspecifico: '',
+    tutorNombre: '',
+    tutorEmail: '',
+    tutorAutoriza: false
   });
   const [respuestas, setRespuestas] = useState([]);
   const [resultados, setResultados] = useState(null);
@@ -34,7 +37,8 @@ const Test1Container = ({ setUserData, userData }) => {
   }, []);
 
   const handleUserInfoChange = (e) => {
-    setUserInfo({ ...userInfo, [e.target.name]: e.target.value });
+    const { name, value, type, checked } = e.target;
+    setUserInfo({ ...userInfo, [name]: type === 'checkbox' ? checked : value });
   };
 
   const toggleRespuesta = (index) => {
@@ -68,8 +72,12 @@ const Test1Container = ({ setUserData, userData }) => {
       toast.error('Por favor completa todos tus datos');
       return;
     }
-    if (userInfo.edad < 5 || userInfo.edad > 99) {
-      toast.error('La edad debe estar entre 5 y 99 años');
+    if (!Number.isInteger(Number(userInfo.edad)) || Number(userInfo.edad) < 9 || Number(userInfo.edad) > 99) {
+      toast.error('La edad debe estar entre 9 y 99 años');
+      return;
+    }
+    if (Number(userInfo.edad) < 18 && (!userInfo.tutorNombre.trim() || !userInfo.tutorEmail.trim() || !userInfo.tutorAutoriza)) {
+      toast.error('Una madre, padre o tutor debe completar y autorizar el registro');
       return;
     }
 
@@ -100,6 +108,9 @@ const Test1Container = ({ setUserData, userData }) => {
         edad: parseInt(userInfo.edad),
         ocupacion: userInfo.ocupacion,
         giroEspecifico: userInfo.giroEspecifico.trim() || null,
+        tutorNombre: Number(userInfo.edad) < 18 ? userInfo.tutorNombre.trim() : null,
+        tutorEmail: Number(userInfo.edad) < 18 ? userInfo.tutorEmail.trim() : null,
+        tutorAutoriza: Number(userInfo.edad) < 18 ? userInfo.tutorAutoriza : false,
         tipoTest: 'inteligencias',
         resultados: resultadosCalculados.resultadosDetalle,
         inteligenciaDominante: resultadosCalculados.inteligenciaDominante,
@@ -171,7 +182,7 @@ const Test1Container = ({ setUserData, userData }) => {
                 </div>
                 <div className="input-group">
                   <label>Edad *</label>
-                  <input type="number" name="edad" value={userInfo.edad} onChange={handleUserInfoChange} placeholder="Tu edad" min="5" max="99" />
+                  <input type="number" name="edad" value={userInfo.edad} onChange={handleUserInfoChange} placeholder="Tu edad" min="9" max="99" />
                 </div>
                 <div className="input-group">
                   <label>Ocupación *</label>
@@ -185,9 +196,31 @@ const Test1Container = ({ setUserData, userData }) => {
                   <label>¿En qué giro? (opcional)</label>
                   <input type="text" name="giroEspecifico" value={userInfo.giroEspecifico} onChange={handleUserInfoChange} placeholder="Ej: Estética de belleza, Ventas, Educación..." maxLength={60} />
                 </div>
+                {Number(userInfo.edad) >= 9 && Number(userInfo.edad) < 18 && (
+                  <>
+                    <div className="input-group">
+                      <strong>Autorización de persona adulta responsable</strong>
+                      <p>Este apartado debe ser completado por la madre, el padre o la persona tutora antes de iniciar la evaluación.</p>
+                    </div>
+                    <div className="input-group">
+                      <label>Nombre de madre, padre o tutor *</label>
+                      <input type="text" name="tutorNombre" value={userInfo.tutorNombre} onChange={handleUserInfoChange} placeholder="Nombre completo de la persona responsable" required />
+                    </div>
+                    <div className="input-group">
+                      <label>Correo de madre, padre o tutor *</label>
+                      <input type="email" name="tutorEmail" value={userInfo.tutorEmail} onChange={handleUserInfoChange} placeholder="correo del adulto responsable" required />
+                    </div>
+                    <div className="input-group">
+                      <label>
+                        <input type="checkbox" name="tutorAutoriza" checked={userInfo.tutorAutoriza} onChange={handleUserInfoChange} />
+                        Confirmo, como madre, padre o tutor, que autorizo la participación y el tratamiento de los datos proporcionados para esta evaluación.
+                      </label>
+                    </div>
+                  </>
+                )}
               </div>
             </div>
-            <button className="btn btn-primary btn-block" onClick={() => setCurrentStep(1)} disabled={!userInfo.nombre || !userInfo.email || !userInfo.edad || !userInfo.ocupacion}>
+            <button className="btn btn-primary btn-block" onClick={() => setCurrentStep(1)} disabled={!userInfo.nombre || !userInfo.email || !userInfo.edad || Number(userInfo.edad) < 9 || Number(userInfo.edad) > 99 || !userInfo.ocupacion || (Number(userInfo.edad) < 18 && (!userInfo.tutorNombre.trim() || !userInfo.tutorEmail.trim() || !userInfo.tutorAutoriza))}>
               Comenzar Test <FaArrowRight />
             </button>
           </motion.div>
