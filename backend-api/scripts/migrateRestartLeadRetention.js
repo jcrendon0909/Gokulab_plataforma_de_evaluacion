@@ -45,7 +45,7 @@ async function main() {
     if (apply) {
       await RestartLead.collection.createIndex(
         { expiresAt: 1 },
-        { expireAfterSeconds: 0, name: 'restart_leads_expiry_ttl' }
+        { expireAfterSeconds: 0, name: 'expiresAt_1' }
       );
     }
     console.log(JSON.stringify({
