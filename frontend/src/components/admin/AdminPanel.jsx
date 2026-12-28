@@ -25,6 +25,8 @@ const AdminPanel = () => {
   const [generandoAnalisis, setGenerandoAnalisis] = useState({});
   const [eliminando, setEliminando] = useState({});
   const [confirmDelete, setConfirmDelete] = useState(null);
+  const [restartLeads, setRestartLeads] = useState([]);
+  const [loadingRestartLeads, setLoadingRestartLeads] = useState(false);
 
   // ===== EDICIÓN =====
   const [editando, setEditando] = useState(null);
@@ -42,6 +44,7 @@ const AdminPanel = () => {
   useEffect(() => {
     if (isAuthenticated) {
       cargarResultados();
+      cargarSolicitudesReStart();
     }
   }, [isAuthenticated]);
 
@@ -57,6 +60,23 @@ const AdminPanel = () => {
     }
   };
 
+  const cargarSolicitudesReStart = async () => {
+    setLoadingRestartLeads(true);
+    try {
+      const response = await api.listarSolicitudesReStart(1, 50);
+      setRestartLeads(response.data || []);
+    } catch (error) {
+      if (error.response?.status !== 503) toast.error('No fue posible cargar las solicitudes ReStart.');
+    } finally { setLoadingRestartLeads(false); }
+  };
+
+  const handleEstadoLead = async (leadId, status) => {
+    try {
+      const response = await api.actualizarEstadoSolicitudReStart(leadId, status);
+      setRestartLeads(prev => prev.map(lead => lead._id === leadId ? response.data : lead));
+      toast.success('Estado de seguimiento actualizado.');
+    } catch (error) { toast.error(error.response?.data?.error || 'No fue posible actualizar el estado.'); }
+  };
   const handleGenerarAnalisis = async (resultadoId) => {
     if (generandoAnalisis[resultadoId]) return;
     setGenerandoAnalisis(prev => ({ ...prev, [resultadoId]: true }));
@@ -455,6 +475,20 @@ const AdminPanel = () => {
             <h2>📊 Panel de Administración</h2>
             <p>Gestiona los resultados de las evaluaciones</p>
           </div>
+
+          <section className="restart-leads-admin">
+            <div className="restart-leads-admin-header">
+              <div><h3>Solicitudes de orientación ReStart</h3><p>Prospectos adultos que solicitaron voluntariamente seguimiento.</p></div>
+              <button className="btn btn-outline" onClick={cargarSolicitudesReStart} disabled={loadingRestartLeads}>↻ Actualizar solicitudes</button>
+            </div>
+            {loadingRestartLeads ? <p>Cargando solicitudes...</p> : restartLeads.length === 0 ? <p className="empty-state">No hay solicitudes de seguimiento registradas.</p> :
+              <div className="restart-leads-admin-list">{restartLeads.map(lead => <article className="restart-lead-admin-card" key={lead._id}>
+                <div><strong>{lead.name}</strong><a href={"mailto:" + lead.emailNormalized}>{lead.emailNormalized}</a>
+                  {lead.phone && <span>WhatsApp/teléfono: {lead.phone}</span>}<small>Última solicitud: {formatDate(lead.lastRequestedAt)} · Solicitudes: {lead.requestCount}</small>
+                  <small>Aviso aceptado: {lead.consent?.noticeVersion || "versión no disponible"} · {lead.consent?.purpose || ""}</small></div>
+                <label>Estado<select value={lead.status} onChange={e=>handleEstadoLead(lead._id,e.target.value)}><option value="new">Nuevo</option><option value="contacted">Contactado</option><option value="closed">Cerrado</option></select></label>
+              </article>)}</div>}
+          </section>
 
           <div className="filter-section">
             <div className="search-box">

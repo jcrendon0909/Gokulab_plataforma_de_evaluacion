@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { FaArrowLeft, FaArrowRight, FaGraduationCap } from 'react-icons/fa';
+import api from '../../services/api';
 import './RestartDiagnostic.css';
 
 const banco = {
@@ -44,18 +45,19 @@ const banco = {
 };
 
 const domains = (level) => [...new Set(banco[level].map(q => q[0]))];
+const FOLLOWUP_ENABLED = import.meta.env.VITE_RESTART_FOLLOWUP_ENABLED === 'true';
+const PRIVACY_NOTICE_URL = import.meta.env.VITE_RESTART_PRIVACY_NOTICE_URL || '';
 const emptyProfile = { edad:'', nivel:'secundaria', ultimoGrado:'', ultimoGradoAcreditado:'', documentos:'', tiempoFuera:'', objetivo:'', disponibilidad:'', accesoDigital:'', autonomiaDigital:'', apoyos:'', secundariaConcluida:'', tutorNombre:'', tutorEmail:'', tutorAutoriza:false };
 
 export default function RestartDiagnostic({ setUserData }) {
   const [profile,setProfile] = useState(emptyProfile);
   const [step,setStep] = useState(0);
   const [answers,setAnswers] = useState({});
-  const [saving,setSaving] = useState(false);
   const [result,setResult] = useState(null);
+  const [followup,setFollowup] = useState({ name:'', email:'', phone:'', preferredChannel:'email', consentAccepted:false });
+  const [followupStatus,setFollowupStatus] = useState('idle');
   const level = profile.nivel;
   const questions = useMemo(()=>banco[level],[level]);
-  const stage = Number(profile.edad) >= 18 ? 'adultos' : 'adolescentes';
-  const route = level === 'secundaria' ? 'secundaria-' + stage : 'preparatoria-' + stage;
   const change = (e) => { const {name,value,type,checked}=e.target; setProfile(p=>({...p,[name]:type==='checkbox'?checked:value})); };
   const start = () => {
     const age=Number(profile.edad);
@@ -66,7 +68,6 @@ export default function RestartDiagnostic({ setUserData }) {
   };
   const submit = async () => {
     if(Object.keys(answers).length !== questions.length) return toast.error('Responde todos los reactivos para completar esta aplicación.');
-    setSaving(true);
     const domainsResult=domains(level).map(nombre=>{
       const indexes=questions.map((q,i)=>q[0]===nombre?i:-1).filter(i=>i>=0);
       const correct=indexes.filter(i=>answers[i]===questions[i][3]).length;
@@ -75,13 +76,41 @@ export default function RestartDiagnostic({ setUserData }) {
     setResult({domains:domainsResult,id:null});
     setStep(2);
     toast.success('Resultado calculado localmente. No se envió ni guardó información.');
-    setSaving(false);
+  };
+  const submitFollowup = async (event) => {
+    event.preventDefault();
+    if (Number(profile.edad) < 18) return toast.error('El seguimiento en línea está disponible únicamente para personas adultas.');
+    if (!PRIVACY_NOTICE_URL) return toast.error('El aviso de privacidad aún no está habilitado.');
+    if (!followup.name.trim() || !followup.email.trim()) return toast.error('Indica tu nombre y correo electrónico.');
+    if (!followup.consentAccepted) return toast.error('Debes aceptar el aviso para solicitar seguimiento.');
+    if (followup.preferredChannel === 'whatsapp' && !followup.phone.trim()) return toast.error('Indica un número para recibir contacto por WhatsApp.');
+    try {
+      setFollowupStatus('sending');
+      await api.solicitarSeguimientoReStart({ name: followup.name.trim(), email: followup.email.trim(), phone: followup.phone.trim(), preferredChannel: followup.preferredChannel, consentAccepted: true });
+      setFollowupStatus('sent');
+      toast.success('Recibimos tu solicitud de orientación.');
+    } catch (error) { setFollowupStatus('error'); }
   };
   if(step===2 && result) return <motion.section className="restart-test-wrap" initial={{opacity:0,y:12}} animate={{opacity:1,y:0}}>
     <h1>Tu punto de partida ReStart</h1><p>Este resultado se calculó únicamente en esta sesión del navegador. No se transmitió ni almacenó en GōkuLab. Es una primera referencia formativa; no es una calificación oficial ni determina tu capacidad para estudiar o acreditar.</p>
     <div className="restart-score-grid">{result.domains.map(d=><article key={d.nombre}><h3>{d.nombre}</h3><strong>{d.aciertos}/{d.reactivos}</strong><div className="restart-bar"><span style={{width:d.porcentaje+'%'}}/></div><small>{d.porcentaje}% de aciertos en esta muestra</small></article>)}</div>
     <p>El siguiente paso es revisar estos resultados con un especialista, conocer tus antecedentes escolares y complementar las áreas que esta evaluación no cubre.</p>
-    <button className="restart-primary" onClick={()=>{setStep(0);setResult(null);setAnswers({});setProfile(emptyProfile);}}>Finalizar</button>
+    {FOLLOWUP_ENABLED && Number(profile.edad) >= 18 && <section className="restart-followup">
+      <h2>¿Quieres recibir orientación personalizada?</h2>
+      <p>Tu diagnóstico ya está completo. Si lo deseas, puedes solicitar que el equipo ReStart se ponga en contacto contigo. Es opcional y no afecta el resultado.</p>
+      {!PRIVACY_NOTICE_URL ? <p className="restart-followup-note">El seguimiento estará disponible cuando se publique el aviso de privacidad correspondiente.</p> :
+        followupStatus === "sent" ? <p role="status" className="restart-followup-success">Tu solicitud fue recibida. El equipo podrá contactarte por el canal que elegiste.</p> :
+        <form onSubmit={submitFollowup} className="restart-followup-form">
+          <label>Nombre *<input type="text" autoComplete="name" maxLength="120" value={followup.name} onChange={e=>setFollowup(v=>({...v,name:e.target.value}))} required /></label>
+          <label>Correo electrónico *<input type="email" autoComplete="email" maxLength="254" value={followup.email} onChange={e=>setFollowup(v=>({...v,email:e.target.value}))} required /></label>
+          <label>Canal preferido<select value={followup.preferredChannel} onChange={e=>setFollowup(v=>({...v,preferredChannel:e.target.value}))}><option value="email">Correo electrónico</option><option value="whatsapp">WhatsApp</option></select></label>
+          <label>WhatsApp (opcional)<input type="tel" autoComplete="tel" maxLength="25" value={followup.phone} onChange={e=>setFollowup(v=>({...v,phone:e.target.value}))} /></label>
+          <label className="restart-followup-consent"><input type="checkbox" checked={followup.consentAccepted} onChange={e=>setFollowup(v=>({...v,consentAccepted:e.target.checked}))} required /><span>He leído el <a href={PRIVACY_NOTICE_URL} target="_blank" rel="noopener noreferrer">aviso de privacidad</a> y solicito que GōkuLab me contacte para responder esta solicitud de orientación.</span></label>
+          <button className="restart-primary" type="submit" disabled={followupStatus==="sending"}>{followupStatus==="sending"?"Enviando…":"Solicitar orientación"} <FaArrowRight/></button>
+          {followupStatus==="error" && <p role="alert" className="restart-followup-note">No fue posible registrar tu solicitud. Intenta nuevamente más tarde.</p>}
+        </form>}
+    </section>}
+    <button className="restart-primary" onClick={()=>{setStep(0);setResult(null);setAnswers({});setProfile(emptyProfile);setFollowup({name:"",email:"",phone:"",preferredChannel:"email",consentAccepted:false});setFollowupStatus("idle");}}>Finalizar</button>
   </motion.section>;
   return <motion.section className="restart-test-wrap" initial={{opacity:0,y:12}} animate={{opacity:1,y:0}}>
     <div className="restart-test-heading"><FaGraduationCap/><span>ASSESSMENT LAB · RESTART</span></div>
@@ -105,7 +134,7 @@ export default function RestartDiagnostic({ setUserData }) {
     </div> : <div className="restart-questions">
       <div className="restart-progress"><span>Reactivo {Object.keys(answers).length} de {questions.length}</span><div><i style={{width:(Object.keys(answers).length/questions.length*100)+'%'}}/></div></div>
       {questions.map((q,i)=><article className="restart-question" key={i}><small>{q[0]} · Reactivo {i+1}</small><h3>{q[1]}</h3>{q[2].map((option,j)=><label key={j} className={answers[i]===j?'selected':''}><input type="radio" name={'q'+i} checked={answers[i]===j} onChange={()=>setAnswers(a=>({...a,[i]:j}))}/><span>{option}</span></label>)}</article>)}
-      <div className="restart-actions"><button className="restart-secondary" onClick={()=>setStep(0)}><FaArrowLeft/> Volver</button><button className="restart-primary" disabled={saving} onClick={submit}>{saving?'Guardando…':'Enviar diagnóstico'} <FaArrowRight/></button></div>
+      <div className="restart-actions"><button className="restart-secondary" onClick={()=>setStep(0)}><FaArrowLeft/> Volver</button><button className="restart-primary" onClick={submit}>Ver resultados <FaArrowRight/></button></div>
     </div>}
   </motion.section>;
 }

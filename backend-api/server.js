@@ -57,6 +57,7 @@ const adminAuth = basicAuth({
 // Consultas con datos personales y operaciones administrativas requieren autenticación.
 app.use('/api/resultados/consultar', adminAuth);
 app.use('/api/resultados/listar', adminAuth);
+app.use('/api/restart-leads', (req, res, next) => req.method === 'POST' && req.path === '/request' ? next() : adminAuth(req, res, next));
 app.use('/api/estadisticas', adminAuth);
 app.use('/api/resultados', (req, res, next) => {
   if (req.method === 'PUT' || req.method === 'DELETE') {
@@ -77,10 +78,21 @@ const guardarResultadoLimiter = rateLimit({
 });
 app.use('/api/resultados/guardar', guardarResultadoLimiter);
 
+// Protección antiabuso para solicitudes voluntarias de seguimiento ReStart.
+const restartLeadLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 3,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Se alcanzó el límite temporal de solicitudes. Intenta nuevamente más tarde.' }
+});
+app.use('/api/restart-leads/request', restartLeadLimiter);
+
 // ========================
 // 4. RUTAS
 // ========================
 const resultadosRoutes = require('./routes/resultados');
+const restartLeadsRoutes = require('./routes/restartLeads');
 const estadisticasRoutes = require('./routes/estadisticas');
 const analisisController = require('./controllers/analisisController');
 
@@ -91,6 +103,7 @@ app.get('/api/health', (req, res) => {
 
 // Rutas de la API
 app.use('/api/resultados', resultadosRoutes);
+app.use('/api/restart-leads', restartLeadsRoutes);
 app.use('/api/estadisticas', estadisticasRoutes);
 app.post('/api/analisis/:resultadoId', adminAuth, analisisController.generarAnalisis);
 
