@@ -14,7 +14,7 @@ const RestartLeadSchema = new mongoose.Schema({
     source: { type: String, default: 'restart_followup_form' }
   },
   status: { type: String, enum: ['new', 'contacted', 'closed'], default: 'new' },
-  requestCount: { type: Number, default: 1, min: 1 },
+  requestCount: { type: Number, default: 0, min: 0 },
   lastRequestedAt: { type: Date, required: true }
 }, { timestamps: true, minimize: true });
 
