@@ -57,7 +57,7 @@ const adminAuth = basicAuth({
 // Consultas con datos personales y operaciones administrativas requieren autenticación.
 app.use('/api/resultados/consultar', adminAuth);
 app.use('/api/resultados/listar', adminAuth);
-app.use('/api/restart-leads', (req, res, next) => req.method === 'GET' ? adminAuth(req, res, next) : next());
+app.use('/api/restart-leads', (req, res, next) => req.method === 'POST' && req.path === '/request' ? next() : adminAuth(req, res, next));
 app.use('/api/estadisticas', adminAuth);
 app.use('/api/resultados', (req, res, next) => {
   if (req.method === 'PUT' || req.method === 'DELETE') {
