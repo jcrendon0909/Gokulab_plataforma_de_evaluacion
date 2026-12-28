@@ -2,7 +2,7 @@ const Resultado = require('../models/Resultado');
 
 exports.guardarResultado = async (req, res) => {
   try {
-    const { nombre, email, edad, ocupacion, giroEspecifico, tutorNombre, tutorEmail, tutorAutoriza, tipoTest, resultados, inteligenciaDominante } = req.body;
+    const { nombre, email, edad, ocupacion, giroEspecifico, funcionPrincipal, actividadesHabituales, interesExplorar, restartContext, metadata, tutorNombre, tutorEmail, tutorAutoriza, tipoTest, resultados, inteligenciaDominante } = req.body;
 
     if (!nombre || !resultados) {
       return res.status(400).json({ error: 'Faltan datos requeridos' });
@@ -11,6 +11,29 @@ exports.guardarResultado = async (req, res) => {
     const edadNumero = Number(edad);
     if (!Number.isInteger(edadNumero) || edadNumero < 9 || edadNumero > 99) {
       return res.status(400).json({ error: 'La edad debe estar entre 9 y 99 años' });
+    }
+
+    if (tipoTest === 'restart') {
+      const rutasReStart = [
+        'secundaria-adolescentes',
+        'secundaria-adultos',
+        'preparatoria-adolescentes',
+        'preparatoria-adultos'
+      ];
+      const ruta = restartContext && restartContext.ruta;
+      if (!rutasReStart.includes(ruta)) {
+        return res.status(400).json({ error: 'Selecciona una ruta ReStart válida' });
+      }
+      if (ruta.startsWith('secundaria-') && edadNumero < 15) {
+        return res.status(400).json({ error: 'ReStart Secundaria está disponible desde los 15 años' });
+      }
+      const segmentoAdolescente = ruta.endsWith('-adolescentes');
+      if (segmentoAdolescente !== (edadNumero < 18)) {
+        return res.status(400).json({ error: 'La ruta seleccionada no corresponde al segmento de edad declarado' });
+      }
+      if (ruta.startsWith('preparatoria-') && restartContext.secundariaConcluida !== 'si') {
+        return res.status(400).json({ error: 'Para la ruta de preparatoria se requiere declarar secundaria concluida' });
+      }
     }
     const tutorEmailNormalizado = String(tutorEmail || '').trim().toLowerCase();
     const correoValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(tutorEmailNormalizado);
@@ -28,6 +51,11 @@ exports.guardarResultado = async (req, res) => {
       tutorConsentimientoFecha: edadNumero < 18 ? new Date() : null,
       ocupacion: ocupacion || null,
       giroEspecifico: giroEspecifico || null,
+      funcionPrincipal: funcionPrincipal || null,
+      actividadesHabituales: actividadesHabituales || null,
+      interesExplorar: interesExplorar || null,
+      restartContext: tipoTest === 'restart' ? restartContext || null : null,
+      metadata: metadata || null,
       tipoTest: tipoTest || 'inteligencias',
       resultados,
       inteligenciaDominante: inteligenciaDominante || null

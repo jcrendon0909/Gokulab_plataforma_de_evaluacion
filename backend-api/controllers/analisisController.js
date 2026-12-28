@@ -56,6 +56,8 @@ exports.generarAnalisis = async (req, res) => {
             prompt = construirPromptEmprendedor(resultado);
         } else if (resultado.tipoTest === 'liderazgo') {
             prompt = construirPromptLiderazgo(resultado);
+        } else if (resultado.tipoTest === 'restart') {
+            prompt = construirPromptReStart(resultado);
         } else {
             return res.status(400).json({ error: 'Tipo de test no soportado' });
         }
@@ -101,15 +103,21 @@ function construirContexto(resultado) {
         ? mapaOcupacion[resultado.ocupacion] || resultado.ocupacion 
         : null;
     const giroTexto = resultado.giroEspecifico || null;
+    const funcionTexto = resultado.funcionPrincipal || null;
+    const actividadesTexto = resultado.actividadesHabituales || null;
+    const interesTexto = resultado.interesExplorar || null;
 
     let contexto = '';
     if (ocupacionTexto || resultado.edad) {
         contexto = `\nCONTEXTO DEL EVALUADO:`;
         if (resultado.edad) contexto += `\nEdad: ${resultado.edad} anos.`;
         if (ocupacionTexto) contexto += `\nOcupacion: ${ocupacionTexto}.`;
-        if (giroTexto) contexto += `\nGiro o area: ${giroTexto}.`;
+        if (giroTexto) contexto += `\nSector o giro: ${giroTexto}.`;
+        if (funcionTexto) contexto += `\nFuncion principal declarada: ${funcionTexto}.`;
+        if (actividadesTexto) contexto += `\nActividades habituales declaradas: ${actividadesTexto}.`;
+        if (interesTexto) contexto += `\nInteres de desarrollo declarado: ${interesTexto}.`;
     }
-    return { contexto, ocupacionTexto, giroTexto };
+    return { contexto, ocupacionTexto, giroTexto, funcionTexto, actividadesTexto, interesTexto };
 }
 
 // ============================================
@@ -127,7 +135,7 @@ function construirPromptInteligencias(resultado) {
         `${p.tipo}: ${p.puntaje} de 8 (${p.porcentaje.toFixed(0)} por ciento)`
     ).join('\n');
 
-    const { contexto, ocupacionTexto, giroTexto } = construirContexto(resultado);
+    const { contexto, ocupacionTexto, giroTexto, funcionTexto, actividadesTexto, interesTexto } = construirContexto(resultado);
 
     return `Perfil evaluado: Inteligencia Multiple de Howard Gardner.
 Persona: ${resultado.nombre}.${contexto}
@@ -140,26 +148,61 @@ Fortalezas principales detectadas: ${top3.map(t => t.tipo).join(', ')}
 Areas con mayor margen de desarrollo: ${bottom2.map(b => b.tipo).join(', ')}
 
 INSTRUCCION ESPECIAL DE CONTEXTO:
-${ocupacionTexto ? `Adapta TODAS las interpretaciones, ejemplos y ejercicios al contexto de una persona que se desempenia como ${ocupacionTexto}${giroTexto ? ` en el area de ${giroTexto}` : ''}. Usa ejemplos concretos de ese entorno profesional.` : 'Adapta las interpretaciones y ejercicios a un contexto profesional general.'}
+${ocupacionTexto ? `Usa la ocupacion solo como contexto general (${ocupacionTexto}). NO infieras profesion, puesto, tareas, habilidades ni responsabilidades a partir de la ocupacion o del sector. El giro (${giroTexto || 'no especificado'}) describe el sector, NO el rol. Prioriza la funcion declarada (${funcionTexto || 'no especificada'}) y las actividades reales (${actividadesTexto || 'no especificadas'}). Si faltan, utiliza ejemplos neutrales y reconoce la incertidumbre.` : 'Usa solo las actividades y el contexto que la persona haya declarado; no inventes una ocupacion.'}
+Interes futuro: ${interesTexto || 'no especificado'}. Distingue capacidades observadas, actividades actuales e intereses aspiracionales. No concluyas vocacion ni idoneidad profesional a partir de estos puntajes.
 ${resultado.edad ? `Considera tambien su etapa de vida (${resultado.edad} anos) para calibrar el tono y las recomendaciones.` : ''}
 
 TAREA:
 Redacta un lectura orientativa del perfil de esta persona, con las siguientes cinco secciones. Cada seccion inicia con su titulo en mayusculas terminado en dos puntos.
 
 PERFIL GENERAL:
-Un parrafo de 5 a 7 oraciones que sintetice como se combinan sus inteligencias. Explica que tipo de perfil emerge y menciona al menos dos puntajes especificos que respalden tu interpretacion. Relaciona el perfil con su desempenio en el contexto de ${ocupacionTexto || 'su entorno profesional'}${giroTexto ? ` (${giroTexto})` : ''}.
+Un parrafo de 5 a 7 oraciones que sintetice como se combinan sus inteligencias. Explica que tipo de perfil emerge y menciona al menos dos puntajes especificos que respalden tu interpretacion. Relaciona el perfil solo con la funcion y actividades declaradas (${funcionTexto || 'funcion no especificada'}; ${actividadesTexto || 'actividades no especificadas'}). Si falta evidencia, utiliza ejemplos cotidianos neutrales y reconoce el limite.
 
 FORTALEZAS PRINCIPALES:
-Tres fortalezas numeradas como 1., 2. y 3., basadas en los puntajes mas altos. Cada una debe incluir: el nombre de la inteligencia, el puntaje exacto entre parentesis, y una explicacion de como se manifiesta especificamente en su trabajo o vida diaria como ${ocupacionTexto || 'profesional'}.
+Tres fortalezas numeradas como 1., 2. y 3., basadas en los puntajes mas altos. Cada una debe incluir: el nombre de la inteligencia, el puntaje exacto entre parentesis, y una explicacion de como podria manifestarse en las actividades que la persona declaro, sin atribuirle tareas o responsabilidades no mencionadas.
 
 AREAS DE OPORTUNIDAD:
-Dos areas numeradas como 1. y 2., basadas en los puntajes mas bajos. Cada una debe incluir: el nombre de la inteligencia, el puntaje exacto entre parentesis, y una explicacion honesta de como esa carencia puede limitar su desarrollo en su contexto actual.
+Dos areas numeradas como 1. y 2., basadas en los puntajes mas bajos. Cada una debe incluir: el nombre de la inteligencia, el puntaje exacto entre parentesis, y una oportunidad posible de practica, sin llamarla carencia ni inferir limitaciones laborales a partir del puntaje.
 
 EJERCICIOS PRACTICOS:
-Tres ejercicios numerados como 1., 2. y 3., dirigidos a fortalecer la inteligencia dominante. Cada ejercicio debe ser SMART y estar contextualizado a su ocupacion y giro.
+Tres ejercicios numerados como 1., 2. y 3., dirigidos a fortalecer la inteligencia dominante. Cada ejercicio debe ser SMART y contextualizado a sus actividades reales o intereses declarados; si no hay datos suficientes, utiliza escenarios cotidianos.
 
 MENSAJE FINAL:
 Un parrafo de 3 a 4 oraciones dirigido directamente a la persona, con un tono motivador, realista y sin frases hechas, que reconozca su contexto particular.`;
+}
+
+
+// ============================================
+// PROMPT: DIAGNOSTICO PEDAGOGICO RESTART
+// ============================================
+function construirPromptReStart(resultado) {
+    const c = resultado.restartContext || {};
+    const domains = resultado.resultados?.dominios || [];
+    const scoreText = domains.map(d => `${d.nombre}: ${d.aciertos}/${d.reactivos} (${d.porcentaje}%)`).join('\n');
+    return `Evaluacion: Diagnostico pedagogico inicial ReStart.
+Persona: ${resultado.nombre}; edad: ${resultado.edad || 'no indicada'}.
+Ruta: ${c.ruta || 'no especificada'}.
+Declaracion de secundaria concluida: ${c.secundariaConcluida || 'no indicada'}.
+Ultimo grado cursado: ${c.ultimoGrado || 'no indicado'}.
+Ultimo grado acreditado: ${c.ultimoGradoAcreditado || 'no indicado'}.
+Documentos escolares: ${c.documentos || 'no indicados'}.
+Tiempo sin estudiar: ${c.tiempoFuera || 'no indicado'}.
+Objetivo: ${c.objetivo || 'no indicado'}.
+Disponibilidad: ${c.disponibilidad || 'no indicada'}.
+Acceso digital: ${c.accesoDigital || 'no indicado'}.
+Autonomia digital: ${c.autonomiaDigital || 'no indicada'}.
+Apoyos o preferencias: ${c.apoyos || 'no indicados'}.
+RESULTADOS DE REACTIVOS:
+${scoreText}
+Esta evaluacion es formativa, inicial y no estandarizada. No determina inteligencia, capacidad fija, grado oficial, elegibilidad legal ni preparacion definitiva para acreditar. Los reactivos son una muestra limitada. No infieras diagnosticos, discapacidad, motivacion ni circunstancias no declaradas.
+Redacta:
+1. SINTESIS DEL PUNTO DE PARTIDA: evidencias y limites de la muestra.
+2. FORTALEZAS OBSERVADAS: cita resultados exactos.
+3. PRIORIDADES DE REFUERZO: contenidos a explorar sin etiquetar.
+4. CONDICIONES DE APRENDIZAJE: interpreta solo datos declarados.
+5. SIGUIENTE PASO: recomienda entrevista y evaluacion acompanada de temas no cubiertos; plantea una ruta preliminar sin plazo.
+6. PREGUNTAS PARA EL ESPECIALISTA: 3 a 5 preguntas para completar el diagnostico.
+No declares que la persona esta lista o no lista para acreditar. No inventes syllabus, requisitos oficiales, costos, plazos ni calificaciones. Distingue evidencia, autopercepcion e hipotesis a verificar.`;
 }
 
 // ============================================

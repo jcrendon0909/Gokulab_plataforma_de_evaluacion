@@ -9,7 +9,8 @@ import Hero from './components/home/Hero';
 import TestCards from './components/home/TestCards';
 import Test1Container from './components/test1/Test1Container';
 import Test2Container from './components/test2/Test2Container';
-import TestLiderazgoContainer from './components/test3/TestLiderazgoContainer'; // <- NUEVO
+import TestLiderazgoContainer from './components/test3/TestLiderazgoContainer';
+import RestartDiagnostic from './components/restart/RestartDiagnostic';
 import AdminPanel from './components/admin/AdminPanel';
 import Login from './components/auth/Login';
 import './App.css';
@@ -70,6 +71,11 @@ function App() {
               <Route path="/test/liderazgo" element={
                 <motion.div key="test3" variants={pageVariants} initial="initial" animate="animate" exit="exit" transition={{ duration: 0.5 }}>
                   <TestLiderazgoContainer setUserData={setUserData} userData={userData} />
+                </motion.div>
+              } />
+              <Route path="/test/restart" element={
+                <motion.div key="restart" variants={pageVariants} initial="initial" animate="animate" exit="exit" transition={{ duration: 0.5 }}>
+                  <RestartDiagnostic setUserData={setUserData} />
                 </motion.div>
               } />
               <Route path="/admin" element={

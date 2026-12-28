@@ -257,12 +257,31 @@ const AdminPanel = () => {
       `;
     }
 
+    if (tipo === 'restart') {
+      titulo = 'Diagnóstico pedagógico ReStart';
+      const dominios = resultado.resultados?.dominios || [];
+      detallesHTML = dominios.map((d) => `
+        <div class="detail-item">
+          <span class="detail-label">${d.nombre}</span>
+          <span class="detail-value">${d.aciertos}/${d.reactivos}</span>
+          <div class="detail-bar"><div class="detail-fill" style="width: ${d.porcentaje}%;"></div></div>
+          <span class="detail-nivel">${d.porcentaje}% de aciertos en esta muestra</span>
+        </div>
+      `).join('');
+      dominanteHTML = '<div class="detail-descripcion">Resultado formativo inicial; no es calificación oficial ni determina elegibilidad o acreditación.</div>';
+    }
+
     let infoExtra = '';
     if (resultado.ocupacion) {
       const ocupLabel = mapaOcupacionLabels[resultado.ocupacion] || resultado.ocupacion;
       infoExtra = `<span class="info-extra">${ocupLabel}${resultado.giroEspecifico ? ` · ${resultado.giroEspecifico}` : ''}${resultado.edad ? ` · ${resultado.edad} años` : ''}</span>`;
     } else if (resultado.edad) {
       infoExtra = `<span class="info-extra">${resultado.edad} años</span>`;
+    }
+
+    if (resultado.restartContext) {
+      const rutaLabel = String(resultado.restartContext.ruta || '').replace(/-/g, ' ');
+      infoExtra += '<span class="info-extra">Ruta ReStart: ' + rutaLabel + (resultado.restartContext.ultimoGrado ? ' · Último cursado: ' + resultado.restartContext.ultimoGrado : '') + (resultado.restartContext.ultimoGradoAcreditado ? ' · Último acreditado: ' + resultado.restartContext.ultimoGradoAcreditado : '') + '</span>';
     }
 
     const analisisHTML = resultado.analisis ? `
@@ -474,6 +493,7 @@ const AdminPanel = () => {
                   <option value="inteligencias">🧠 Inteligencias</option>
                   <option value="emprendedor">🚀 Emprendedor</option>
                   <option value="liderazgo">👥 Liderazgo</option>
+                  <option value="restart">🎓 ReStart</option>
                 </select>
               </div>
               <div className="filter-group">
@@ -527,13 +547,13 @@ const AdminPanel = () => {
                         )}
                       </div>
                       <span className="result-badge">
-                        {result.tipoTest === 'inteligencias' ? '🧠' : result.tipoTest === 'emprendedor' ? '🚀' : '👥'}
+                        {result.tipoTest === 'inteligencias' ? '🧠' : result.tipoTest === 'emprendedor' ? '🚀' : result.tipoTest === 'restart' ? '🎓' : '👥'}
                       </span>
                     </div>
                     <div className="result-meta">
                       <span className="result-tipo">
                         {result.tipoTest === 'inteligencias' ? 'Inteligencias Múltiples' :
-                         result.tipoTest === 'emprendedor' ? 'Actitud Emprendedora' : 'Liderazgo Integral'}
+                         result.tipoTest === 'emprendedor' ? 'Actitud Emprendedora' : result.tipoTest === 'restart' ? 'Diagnóstico pedagógico ReStart' : 'Liderazgo Integral'}
                       </span>
                       <span className="result-fecha"><FaCalendar /> {formatDate(result.fecha)}</span>
                       {result.analisis ? (

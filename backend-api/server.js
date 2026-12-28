@@ -77,7 +77,7 @@ app.get('/api/health', (req, res) => {
 
 // Rutas de la API
 app.use('/api/resultados', resultadosRoutes);
-app.use('/api/estadisticas', estadisticasRoutes);
+app.use('/api/estadisticas', adminAuth, estadisticasRoutes);
 app.post('/api/analisis/:resultadoId', adminAuth, analisisController.generarAnalisis);
 
 // ========================
