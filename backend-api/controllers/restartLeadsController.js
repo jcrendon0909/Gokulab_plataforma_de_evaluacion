@@ -25,7 +25,7 @@ exports.solicitarSeguimiento = async (req, res) => {
       { emailNormalized },
       {
         $set: { name, phone, preferredChannel, consent, status: 'new', lastRequestedAt: now },
-        $setOnInsert: { emailNormalized, requestType: 'restart_follow_up', createdAt: now, requestCount: 0 },
+        $setOnInsert: { emailNormalized, requestType: 'restart_follow_up', createdAt: now },
         $inc: { requestCount: 1 }
       },
       { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true }
