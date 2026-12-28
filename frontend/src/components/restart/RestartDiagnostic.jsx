@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { FaArrowLeft, FaArrowRight, FaGraduationCap } from 'react-icons/fa';
-import api from '../../services/api';
 import './RestartDiagnostic.css';
 
 const banco = {
@@ -45,7 +44,7 @@ const banco = {
 };
 
 const domains = (level) => [...new Set(banco[level].map(q => q[0]))];
-const emptyProfile = { nombre:'', email:'', edad:'', nivel:'secundaria', ultimoGrado:'', ultimoGradoAcreditado:'', documentos:'', tiempoFuera:'', objetivo:'', disponibilidad:'', accesoDigital:'', autonomiaDigital:'', apoyos:'', secundariaConcluida:'', tutorNombre:'', tutorEmail:'', tutorAutoriza:false };
+const emptyProfile = { edad:'', nivel:'secundaria', ultimoGrado:'', ultimoGradoAcreditado:'', documentos:'', tiempoFuera:'', objetivo:'', disponibilidad:'', accesoDigital:'', autonomiaDigital:'', apoyos:'', secundariaConcluida:'', tutorNombre:'', tutorEmail:'', tutorAutoriza:false };
 
 export default function RestartDiagnostic({ setUserData }) {
   const [profile,setProfile] = useState(emptyProfile);
@@ -60,17 +59,12 @@ export default function RestartDiagnostic({ setUserData }) {
   const change = (e) => { const {name,value,type,checked}=e.target; setProfile(p=>({...p,[name]:type==='checkbox'?checked:value})); };
   const start = () => {
     const age=Number(profile.edad);
-    if(!profile.nombre.trim() || !profile.email.trim() || !Number.isInteger(age) || age<9 || age>99) return toast.error('Completa nombre, correo y edad válida.');
+    if(!Number.isInteger(age) || age<9 || age>99) return toast.error('Indica una edad válida.');
     if(level==='secundaria' && age<15) return toast.error('ReStart Secundaria está disponible desde los 15 años. Para menores, consulta regularización escolar.');
     if(level==='preparatoria' && profile.secundariaConcluida !== 'si') return toast.error('Para iniciar una ruta oficial de preparatoria necesitas haber concluido secundaria. Podemos orientarte primero sobre cómo concluirla.');
-    if(age<18 && (!profile.tutorNombre.trim() || !profile.tutorEmail.trim() || !profile.tutorAutoriza)) return toast.error('Se requiere la información y autorización de madre, padre o tutor.');
     setStep(1);
   };
   const submit = async () => {
-    // Las previews de Cloudflare comparten el API de Render; bloquear envíos para no contaminar MongoDB de producción.
-    if (window.location.hostname.endsWith('.pages.dev')) {
-      return toast.error('Vista de prueba: el envío está deshabilitado para proteger los datos de producción.');
-    }
     if(Object.keys(answers).length !== questions.length) return toast.error('Responde todos los reactivos para completar esta aplicación.');
     setSaving(true);
     const domainsResult=domains(level).map(nombre=>{
@@ -78,28 +72,13 @@ export default function RestartDiagnostic({ setUserData }) {
       const correct=indexes.filter(i=>answers[i]===questions[i][3]).length;
       return {nombre,aciertos:correct,reactivos:indexes.length,porcentaje:Math.round(correct/indexes.length*100)};
     });
-    const data={
-      nombre:profile.nombre.trim(),email:profile.email.trim(),edad:Number(profile.edad),
-      ocupacion:'estudiante',tipoTest:'restart',
-      tutorNombre:stage==='adolescentes'?profile.tutorNombre.trim():null,
-      tutorEmail:stage==='adolescentes'?profile.tutorEmail.trim():null,
-      tutorAutoriza:stage==='adolescentes'?profile.tutorAutoriza:false,
-      restartContext:{ruta:route,secundariaConcluida:profile.secundariaConcluida,ultimoGrado:profile.ultimoGrado,ultimoGradoAcreditado:profile.ultimoGradoAcreditado,documentos:profile.documentos,tiempoFuera:profile.tiempoFuera,objetivo:profile.objetivo,disponibilidad:profile.disponibilidad,accesoDigital:profile.accesoDigital,autonomiaDigital:profile.autonomiaDigital,apoyos:profile.apoyos},
-      resultados:{dominios:domainsResult,totalAciertos:domainsResult.reduce((s,d)=>s+d.aciertos,0),totalReactivos:questions.length,aplicacion:'diagnostico-formativo-inicial'},
-      metadata:{version:'restart-diagnostico-1.0',respuestas:questions.map((q,i)=>({dominio:q[0],reactivo:i+1,respuesta:answers[i],correcta:answers[i]===q[3]}))}
-    };
-    try{
-      const saved=await api.guardarResultado(data);
-      if(!saved.success && !saved.warning) throw new Error('No se pudo guardar el diagnóstico.');
-      setUserData?.({nombre:data.nombre,email:data.email});
-      setResult({domains:domainsResult,id:saved.id});
-      setStep(2);
-      toast.success('Diagnóstico guardado.');
-    }catch(e){toast.error('No fue posible guardar el diagnóstico. Intenta nuevamente.');}
-    finally{setSaving(false);}
+    setResult({domains:domainsResult,id:null});
+    setStep(2);
+    toast.success('Resultado calculado localmente. No se envió ni guardó información.');
+    setSaving(false);
   };
   if(step===2 && result) return <motion.section className="restart-test-wrap" initial={{opacity:0,y:12}} animate={{opacity:1,y:0}}>
-    <h1>Tu punto de partida ReStart</h1><p>Este resultado es una primera referencia formativa; no es una calificación oficial ni determina tu capacidad para estudiar o acreditar.</p>
+    <h1>Tu punto de partida ReStart</h1><p>Este resultado se calculó únicamente en esta sesión del navegador. No se transmitió ni almacenó en GōkuLab. Es una primera referencia formativa; no es una calificación oficial ni determina tu capacidad para estudiar o acreditar.</p>
     <div className="restart-score-grid">{result.domains.map(d=><article key={d.nombre}><h3>{d.nombre}</h3><strong>{d.aciertos}/{d.reactivos}</strong><div className="restart-bar"><span style={{width:d.porcentaje+'%'}}/></div><small>{d.porcentaje}% de aciertos en esta muestra</small></article>)}</div>
     <p>El siguiente paso es revisar estos resultados con un especialista, conocer tus antecedentes escolares y complementar las áreas que esta evaluación no cubre.</p>
     <button className="restart-primary" onClick={()=>{setStep(0);setResult(null);setAnswers({});setProfile(emptyProfile);}}>Finalizar</button>
@@ -109,11 +88,9 @@ export default function RestartDiagnostic({ setUserData }) {
     <h1>Diagnóstico pedagógico inicial</h1>
     <p>Conoce tu punto de partida. No es un examen de admisión: nos ayuda a identificar fortalezas, temas por explorar y apoyos para construir tu ruta de aprendizaje.</p>
     {step===0 ? <div className="restart-form-grid">
-      <label>Nombre completo *<input name="nombre" value={profile.nombre} onChange={change}/></label>
-      <label>Correo electrónico *<input type="email" name="email" value={profile.email} onChange={change}/></label>
       <label>Edad *<input type="number" min="9" max="99" name="edad" value={profile.edad} onChange={change}/></label>
       <label>Ruta que deseas explorar *<select name="nivel" value={profile.nivel} onChange={change}><option value="secundaria">Secundaria</option><option value="preparatoria">Preparatoria</option></select></label>
-      <label>Último grado cursado *<input name="ultimoGrado" value={profile.ultimoGrado} onChange={change} placeholder="Ej. 2.º de secundaria"/></label>
+      <label>Último grado cursado<input name="ultimoGrado" value={profile.ultimoGrado} onChange={change} placeholder="Ej. 2.º de secundaria"/></label>
       <label>Último grado acreditado<input name="ultimoGradoAcreditado" value={profile.ultimoGradoAcreditado} onChange={change} placeholder="Ej. 1.º de secundaria; secundaria concluida"/></label>
       <label>¿Concluiste la secundaria? (requisito para preparatoria)<select name="secundariaConcluida" value={profile.secundariaConcluida} onChange={change}><option value="">Selecciona</option><option value="si">Sí</option><option value="no">No</option><option value="no_se">No estoy seguro(a)</option></select></label>
       <label>Documentos disponibles<select name="documentos" value={profile.documentos} onChange={change}><option value="">Selecciona</option><option>Certificado</option><option>Boletas o constancias</option><option>Equivalencia o revalidación</option><option>No cuento con documentos ahora</option><option>Otro / necesito orientación</option></select></label>
@@ -123,7 +100,6 @@ export default function RestartDiagnostic({ setUserData }) {
       <label>Acceso a dispositivo y conexión<select name="accesoDigital" value={profile.accesoDigital} onChange={change}><option value="">Selecciona</option><option>Computadora e internet estable</option><option>Celular e internet estable</option><option>Acceso intermitente</option><option>Necesito apoyo para acceder</option></select></label>
       <label>¿Qué tan cómodo te sientes usando plataformas digitales?<select name="autonomiaDigital" value={profile.autonomiaDigital} onChange={change}><option value="">Selecciona</option><option>Lo hago sin ayuda</option><option>Con poca ayuda</option><option>Necesito acompañamiento</option><option>Aún no tengo experiencia</option></select></label>
       <label className="restart-full">¿Qué te ha resultado difícil al estudiar o qué apoyo te ayudaría?<textarea name="apoyos" value={profile.apoyos} onChange={change} rows="3" maxLength="500"/></label>
-      {Number(profile.edad)>0 && Number(profile.edad)<18 && <div className="restart-guardian restart-full"><strong>Autorización de madre, padre o tutor</strong><label>Nombre del responsable *<input name="tutorNombre" value={profile.tutorNombre} onChange={change}/></label><label>Correo del responsable *<input type="email" name="tutorEmail" value={profile.tutorEmail} onChange={change}/></label><label className="restart-check"><input type="checkbox" name="tutorAutoriza" checked={profile.tutorAutoriza} onChange={change}/> Confirmo que autorizo la participación y el tratamiento de los datos para esta evaluación.</label></div>}
       <button className="restart-primary restart-full" onClick={start}>Continuar al diagnóstico <FaArrowRight/></button>
       {level==='secundaria' && Number(profile.edad)>0 && Number(profile.edad)<15 && <p className="restart-warning restart-full">ReStart Secundaria inicia a los 15 años. Para menores de esa edad podemos orientar sobre regularización y acompañamiento escolar.</p>}
     </div> : <div className="restart-questions">
