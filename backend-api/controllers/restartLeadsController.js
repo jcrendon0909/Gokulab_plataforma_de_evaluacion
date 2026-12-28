@@ -1,5 +1,6 @@
 const RestartLead = require('../models/RestartLead');
 const { validateRestartLead } = require('../utils/restartLeadValidation');
+const { addCalendarMonths } = require('../utils/restartLeadRetention');
 
 function isFollowupEnabled() {
   let noticeUrl;
@@ -28,7 +29,7 @@ exports.solicitarSeguimiento = async (req, res) => {
     await RestartLead.findOneAndUpdate(
       { emailNormalized },
       {
-        $set: { name, phone, preferredChannel, consent, status: 'new', lastRequestedAt: now },
+        $set: { name, phone, preferredChannel, consent, status: 'new', lastRequestedAt: now, lastInteractionAt: now, expiresAt: addCalendarMonths(now, 12) },
         $setOnInsert: { emailNormalized, requestType: 'restart_follow_up', createdAt: now },
         $inc: { requestCount: 1 }
       },
@@ -63,7 +64,14 @@ exports.actualizarEstado = async (req, res) => {
   const allowed = ['new', 'contacted', 'closed'];
   if (!allowed.includes(req.body?.status)) return res.status(400).json({ error: 'Estado inválido' });
   try {
-    const lead = await RestartLead.findByIdAndUpdate(req.params.id, { $set: { status: req.body.status } }, { new: true, runValidators: true }).select('-__v').lean();
+    const update = { status: req.body.status };
+    // Solo marcar "contactado" después de un contacto real reinicia el plazo.
+    if (req.body.status === 'contacted') {
+      const now = new Date();
+      update.lastInteractionAt = now;
+      update.expiresAt = addCalendarMonths(now, 12);
+    }
+    const lead = await RestartLead.findByIdAndUpdate(req.params.id, { $set: update }, { new: true, runValidators: true }).select('-__v').lean();
     if (!lead) return res.status(404).json({ error: 'Solicitud no encontrada' });
     return res.json({ success: true, data: lead });
   } catch (error) {
