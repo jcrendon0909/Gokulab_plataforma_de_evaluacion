@@ -72,6 +72,11 @@ const api = {
     return response.data;
   },
 
+  solicitarSeguimientoReStart: async (data) => {
+    const response = await apiClient.post('/restart-leads/request', data);
+    return response.data;
+  },
+
   consultarResultados: async (nombre, tipo = '') => {
     const params = new URLSearchParams({ nombre });
     if (tipo) params.append('tipo', tipo);
