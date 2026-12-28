@@ -15,9 +15,13 @@ const RestartLeadSchema = new mongoose.Schema({
   },
   status: { type: String, enum: ['new', 'contacted', 'closed'], default: 'new' },
   requestCount: { type: Number, default: 0, min: 0 },
-  lastRequestedAt: { type: Date, required: true }
+  lastRequestedAt: { type: Date, required: true },
+  lastInteractionAt: { type: Date, default: Date.now },
+  expiresAt: { type: Date, default: null }
 }, { timestamps: true, minimize: true });
 
 RestartLeadSchema.index({ status: 1, lastRequestedAt: -1 });
+// TTL: MongoDB elimina el documento de forma asíncrona al vencer expiresAt.
+RestartLeadSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 module.exports = mongoose.model('RestartLead', RestartLeadSchema);
