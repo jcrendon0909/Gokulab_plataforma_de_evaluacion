@@ -74,6 +74,9 @@ const AdminPanel = () => {
   };
 
   const handleEstadoLead = async (leadId, status) => {
+    if (status === 'contacted' && !window.confirm('Confirma que ya se realizó un contacto efectivo con esta persona. Esta acción reinicia el plazo de conservación de 12 meses.')) {
+      return;
+    }
     try {
       const response = await api.actualizarEstadoSolicitudReStart(leadId, status);
       setRestartLeads(prev => prev.map(lead => lead._id === leadId ? response.data : lead));
