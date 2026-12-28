@@ -2,7 +2,9 @@ const RestartLead = require('../models/RestartLead');
 const { validateRestartLead } = require('../utils/restartLeadValidation');
 
 exports.solicitarSeguimiento = async (req, res) => {
-  if (process.env.RESTART_LEADS_ENABLED !== 'true' || !process.env.RESTART_PRIVACY_NOTICE_VERSION || !process.env.RESTART_PRIVACY_NOTICE_URL) {
+  let noticeUrl;
+  try { noticeUrl = new URL(process.env.RESTART_PRIVACY_NOTICE_URL || ''); } catch (error) { noticeUrl = null; }
+  if (process.env.RESTART_LEADS_ENABLED !== 'true' || !process.env.RESTART_PRIVACY_NOTICE_VERSION || !noticeUrl || noticeUrl.protocol !== 'https:') {
     return res.status(503).json({ error: 'El seguimiento ReStart aún no está habilitado.' });
   }
 
@@ -23,7 +25,7 @@ exports.solicitarSeguimiento = async (req, res) => {
       { emailNormalized },
       {
         $set: { name, phone, preferredChannel, consent, status: 'new', lastRequestedAt: now },
-        $setOnInsert: { emailNormalized, requestType: 'restart_follow_up', createdAt: now },
+        $setOnInsert: { emailNormalized, requestType: 'restart_follow_up', createdAt: now, requestCount: 0 },
         $inc: { requestCount: 1 }
       },
       { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true }
