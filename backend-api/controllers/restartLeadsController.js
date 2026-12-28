@@ -1,10 +1,14 @@
 const RestartLead = require('../models/RestartLead');
 const { validateRestartLead } = require('../utils/restartLeadValidation');
 
-exports.solicitarSeguimiento = async (req, res) => {
+function isFollowupEnabled() {
   let noticeUrl;
   try { noticeUrl = new URL(process.env.RESTART_PRIVACY_NOTICE_URL || ''); } catch (error) { noticeUrl = null; }
-  if (process.env.RESTART_LEADS_ENABLED !== 'true' || !process.env.RESTART_PRIVACY_NOTICE_VERSION || !noticeUrl || noticeUrl.protocol !== 'https:') {
+  return process.env.RESTART_LEADS_ENABLED === 'true' && Boolean(process.env.RESTART_PRIVACY_NOTICE_VERSION) && Boolean(noticeUrl) && noticeUrl.protocol === 'https:';
+}
+
+exports.solicitarSeguimiento = async (req, res) => {
+  if (!isFollowupEnabled()) {
     return res.status(503).json({ error: 'El seguimiento ReStart aún no está habilitado.' });
   }
 
@@ -39,6 +43,7 @@ exports.solicitarSeguimiento = async (req, res) => {
 };
 
 exports.listarSolicitudes = async (req, res) => {
+  if (!isFollowupEnabled()) return res.status(503).json({ error: 'El seguimiento ReStart aún no está habilitado.' });
   try {
     const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
     const limit = Math.min(50, Math.max(1, Number.parseInt(req.query.limit, 10) || 20));
@@ -54,6 +59,7 @@ exports.listarSolicitudes = async (req, res) => {
 };
 
 exports.actualizarEstado = async (req, res) => {
+  if (!isFollowupEnabled()) return res.status(503).json({ error: 'El seguimiento ReStart aún no está habilitado.' });
   const allowed = ['new', 'contacted', 'closed'];
   if (!allowed.includes(req.body?.status)) return res.status(400).json({ error: 'Estado inválido' });
   try {
