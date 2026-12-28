@@ -71,7 +71,7 @@ export default function RestartDiagnostic({ setUserData }) {
     setSaving(true);
     const domainsResult=domains(level).map(nombre=>{
       const indexes=questions.map((q,i)=>q[0]===nombre?i:-1).filter(i=>i>=0);
-      const correct=indexes.filter(i=>answers[i]===questions[i][4]).length;
+      const correct=indexes.filter(i=>answers[i]===questions[i][3]).length;
       return {nombre,aciertos:correct,reactivos:indexes.length,porcentaje:Math.round(correct/indexes.length*100)};
     });
     const data={
@@ -82,7 +82,7 @@ export default function RestartDiagnostic({ setUserData }) {
       tutorAutoriza:stage==='adolescentes'?profile.tutorAutoriza:false,
       restartContext:{ruta:route,secundariaConcluida:profile.secundariaConcluida,ultimoGrado:profile.ultimoGrado,ultimoGradoAcreditado:profile.ultimoGradoAcreditado,documentos:profile.documentos,tiempoFuera:profile.tiempoFuera,objetivo:profile.objetivo,disponibilidad:profile.disponibilidad,accesoDigital:profile.accesoDigital,autonomiaDigital:profile.autonomiaDigital,apoyos:profile.apoyos},
       resultados:{dominios:domainsResult,totalAciertos:domainsResult.reduce((s,d)=>s+d.aciertos,0),totalReactivos:questions.length,aplicacion:'diagnostico-formativo-inicial'},
-      metadata:{version:'restart-diagnostico-1.0',respuestas:questions.map((q,i)=>({dominio:q[0],reactivo:i+1,respuesta:answers[i],correcta:answers[i]===q[4]}))}
+      metadata:{version:'restart-diagnostico-1.0',respuestas:questions.map((q,i)=>({dominio:q[0],reactivo:i+1,respuesta:answers[i],correcta:answers[i]===q[3]}))}
     };
     try{
       const saved=await api.guardarResultado(data);
