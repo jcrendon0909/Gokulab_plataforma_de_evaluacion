@@ -2,7 +2,7 @@
 
 > **ESTADO: BORRADOR NO PUBLICABLE.** Requiere confirmación del responsable, configuración real de proveedores y regiones, definición de conservación y revisión jurídica mexicana. No activar las banderas de captura con este documento.
 
-**Versión de trabajo:** 0.3 · **Fecha:** 28 de diciembre de 2026
+**Versión de trabajo:** 0.4 · **Fecha:** 28 de diciembre de 2026
 
 ## 1. Responsable y domicilio
 
@@ -65,7 +65,7 @@ Los proveedores que actúen por cuenta del responsable deberán quedar correctam
 
 **Política autorizada como criterio de implementación y revisión jurídica (28-12-2026):** conservar cada solicitud durante un máximo de 12 meses contados desde la última interacción significativa con la persona titular. Al vencer el plazo, suprimir el registro de la base operativa mediante expiración automática. Una nueva solicitud de la persona o el registro administrativo de un contacto efectivamente realizado reinicia el cómputo. Cambios internos de estado que no representen contacto real no reinician el plazo.
 
-La implementación prevista utiliza un campo de expiración calculado a 12 meses calendario y un índice TTL de MongoDB. La eliminación TTL es asíncrona: MongoDB ejecuta el proceso periódicamente, por lo que no debe prometerse supresión al segundo exacto del vencimiento. Los registros históricos sin fecha de expiración no se eliminan automáticamente hasta que se les asigne una fecha válida tras revisar su origen.
+La implementación incorpora un campo de expiración calculado a 12 meses calendario y un índice TTL de MongoDB. La eliminación TTL es asíncrona: MongoDB ejecuta el proceso periódicamente, por lo que no debe prometerse supresión al segundo exacto del vencimiento. Se añadió una migración de simulación predeterminada para registros históricos; debe revisarse en staging y ejecutarse expresamente antes de que el TTL pueda aplicarse a los registros anteriores.
 
 **Respaldos:** objetivo de purga de copias de respaldo en un máximo de 90 días desde su generación o rotación, sujeto a confirmar que los planes y controles reales de MongoDB Atlas, Render y cualquier exportación permiten cumplirlo. No se afirmará que los respaldos quedan eliminados hasta verificarlo con cada proveedor. Si un respaldo restaurado contiene registros vencidos, deberán volver a aplicarse las reglas de supresión antes de reanudar el servicio.
 
