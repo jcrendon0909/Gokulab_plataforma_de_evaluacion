@@ -4,8 +4,14 @@ exports.guardarResultado = async (req, res) => {
   try {
     const { nombre, email, edad, ocupacion, giroEspecifico, funcionPrincipal, actividadesHabituales, interesExplorar, restartContext, metadata, tutorNombre, tutorEmail, tutorAutoriza, tipoTest, resultados, inteligenciaDominante } = req.body;
 
-    if (!nombre || !resultados) {
-      return res.status(400).json({ error: 'Faltan datos requeridos' });
+    const nombreNormalizado = typeof nombre === 'string' ? nombre.trim() : '';
+    const emailNormalizado = typeof email === 'string' ? email.trim().toLowerCase() : '';
+    if (!nombreNormalizado || nombreNormalizado.length > 120 || !resultados || typeof resultados !== 'object') {
+      return res.status(400).json({ error: 'Nombre o resultados inválidos' });
+    }
+    if ((email != null && typeof email !== 'string') || emailNormalizado.length > 254 ||
+        (emailNormalizado && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(emailNormalizado))) {
+      return res.status(400).json({ error: 'Correo electrónico inválido' });
     }
 
     const edadNumero = Number(edad);
@@ -21,15 +27,15 @@ exports.guardarResultado = async (req, res) => {
       if (ruta.startsWith('preparatoria-') && restartContext.secundariaConcluida !== 'si') return res.status(400).json({ error: 'Para la ruta de preparatoria se requiere declarar secundaria concluida' });
     }
 
-    const tutorEmailNormalizado = String(tutorEmail || '').trim().toLowerCase();
+    const tutorEmailNormalizado = typeof tutorEmail === 'string' ? tutorEmail.trim().toLowerCase() : '';
     const correoValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(tutorEmailNormalizado);
-    if (edadNumero < 18 && (!tutorNombre || !String(tutorNombre).trim() || !correoValido || tutorAutoriza !== true)) {
+    if (edadNumero < 18 && (typeof tutorNombre !== 'string' || !tutorNombre.trim() || tutorNombre.trim().length > 120 || !correoValido || tutorEmailNormalizado.length > 254 || tutorAutoriza !== true)) {
       return res.status(400).json({ error: 'Para participantes menores de 18 años se requiere nombre, correo válido y autorización de madre, padre o tutor' });
     }
 
     const nuevoResultado = new Resultado({
-      nombre: nombre.trim(),
-      email: email || '',
+      nombre: nombreNormalizado,
+      email: emailNormalizado,
       edad: edadNumero,
       tutorNombre: edadNumero < 18 ? String(tutorNombre).trim() : null,
       tutorEmail: edadNumero < 18 ? tutorEmailNormalizado : null,
