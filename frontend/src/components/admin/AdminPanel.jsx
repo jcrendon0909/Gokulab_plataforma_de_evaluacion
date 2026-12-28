@@ -27,6 +27,7 @@ const AdminPanel = () => {
   const [confirmDelete, setConfirmDelete] = useState(null);
   const [restartLeads, setRestartLeads] = useState([]);
   const [loadingRestartLeads, setLoadingRestartLeads] = useState(false);
+  const [restartLeadsEnabled, setRestartLeadsEnabled] = useState(true);
 
   // ===== EDICIÓN =====
   const [editando, setEditando] = useState(null);
@@ -64,9 +65,11 @@ const AdminPanel = () => {
     setLoadingRestartLeads(true);
     try {
       const response = await api.listarSolicitudesReStart(1, 50);
+      setRestartLeadsEnabled(true);
       setRestartLeads(response.data || []);
     } catch (error) {
-      if (error.response?.status !== 503) toast.error('No fue posible cargar las solicitudes ReStart.');
+      if (error.response?.status === 503) setRestartLeadsEnabled(false);
+      else toast.error('No fue posible cargar las solicitudes ReStart.');
     } finally { setLoadingRestartLeads(false); }
   };
 
@@ -481,7 +484,7 @@ const AdminPanel = () => {
               <div><h3>Solicitudes de orientación ReStart</h3><p>Prospectos adultos que solicitaron voluntariamente seguimiento.</p></div>
               <button className="btn btn-outline" onClick={cargarSolicitudesReStart} disabled={loadingRestartLeads}>↻ Actualizar solicitudes</button>
             </div>
-            {loadingRestartLeads ? <p>Cargando solicitudes...</p> : restartLeads.length === 0 ? <p className="empty-state">No hay solicitudes de seguimiento registradas.</p> :
+            {loadingRestartLeads ? <p>Cargando solicitudes...</p> : !restartLeadsEnabled ? <p className="empty-state">El seguimiento ReStart permanece deshabilitado hasta publicar y aprobar el aviso de privacidad.</p> : restartLeads.length === 0 ? <p className="empty-state">No hay solicitudes de seguimiento registradas.</p> :
               <div className="restart-leads-admin-list">{restartLeads.map(lead => <article className="restart-lead-admin-card" key={lead._id}>
                 <div><strong>{lead.name}</strong><a href={"mailto:" + lead.emailNormalized}>{lead.emailNormalized}</a>
                   {lead.phone && <span>WhatsApp/teléfono: {lead.phone}</span>}<small>Última solicitud: {formatDate(lead.lastRequestedAt)} · Solicitudes: {lead.requestCount}</small>
