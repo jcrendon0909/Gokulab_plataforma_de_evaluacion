@@ -1,4 +1,4 @@
-const EMAIL_PATTERN = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ALLOWED_KEYS = new Set(['name', 'email', 'phone', 'preferredChannel', 'consentAccepted']);
 
 function validateRestartLead(body) {
