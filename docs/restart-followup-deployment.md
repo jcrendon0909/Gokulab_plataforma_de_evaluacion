@@ -29,6 +29,7 @@ Desde `backend-api/`: `npm test` ejecuta las pruebas unitarias de validación de
 - El correo normalizado es clave única para consolidar solicitudes repetidas; `requestCount` y `lastRequestedAt` conservan el seguimiento de recurrencia.
 - No se almacenan respuestas, puntuaciones, edad ni contexto académico en el lead.
 - No se guarda IP ni se registran datos de contacto en logs de aplicación.
+- El panel administrativo muestra nombre, correo, teléfono opcional, fecha, versión de aviso, número de solicitudes y estado; permite marcar Nuevo, Contactado o Cerrado. Las consultas y cambios de estado requieren autenticación administrativa.
 - No existe envío automático de correo o WhatsApp: el endpoint registra una solicitud para atención humana.
 - No hay TTL automático. El responsable debe aprobar el plazo de conservación y el procedimiento de eliminación antes de activar la colección.
 - La ruta de menores no está implementada en el formulario de seguimiento; permanece excluida hasta aprobar un mecanismo específico de autorización y verificación del tutor.
