@@ -1,0 +1,35 @@
+name: ReStart validation
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'frontend/**'
+      - 'backend-api/**'
+      - 'docs/restart-*.md'
+      - '.github/workflows/restart-validation.yml'
+  push:
+    branches: [feature/restart-voluntary-followup-design]
+jobs:
+  frontend-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm install
+      - name: Build frontend
+        working-directory: frontend
+        run: npm run build
+  backend-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run backend validation tests
+        working-directory: backend-api
+        run: npm test
